@@ -1,4 +1,4 @@
-感谢 [雨落丶星尘（YuuLuo）](https://space.bilibili.com/52652082) 开发的 [SpireAdvisor](https://github.com/YuuLuo/spire-advisor) 和 [SpireNet](https://github.com/YuuLuo/spirenet)，也感谢 [黑糖小小姐（Ink Spark）](https://space.bilibili.com/392781262) 开发的 [Ink Spark's Fight Helper](https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666)。有了两位作者的作品，才有了 AdvisorLink。
+感谢 [雨落丶星尘（YuuLuo）](https://space.bilibili.com/52652082) 开发的 [SpireAdvisor](https://github.com/YuuLuo/spire-advisor) 和 [SpireNet](https://github.com/YuuLuo/spirenet)，也感谢 [黑糖小小姐（Ink Spark）](https://space.bilibili.com/392781262) 开发的 [Ink Spark's Fight Helper](https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666)。SpireAdvisor是很棒的求解器，不过实测下来存在部分局内犯唐的问题。黑糖小小姐也是我很喜欢的up，看了她的作品之后，刚好感觉能解决AI局内犯糖的问题，于是想开发一下把两者优点结合的 AdvisorLink mod。再次感谢两位的佳作！
 
 ![AdvisorLink](banner.png)
 
