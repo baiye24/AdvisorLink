@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GameDir Condition="'$(GameDir)' == ''">$(STS2_GAME_DIR)</GameDir>
+    <InkDir Condition="'$(InkDir)' == ''">$(GameDir)/mods/XiaoSpireHint</InkDir>
+    <DataDir>$(GameDir)/data_sts2_windows_x86_64</DataDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <None Update="AdvisorLink.json" CopyToOutputDirectory="PreserveNewest" />
+    <Reference Include="sts2" HintPath="$(DataDir)/sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(DataDir)/GodotSharp.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(DataDir)/0Harmony.dll" Private="false" />
+    <Reference Include="SpireAdvisor" HintPath="$(GameDir)/mods/SpireAdvisor/SpireAdvisor.dll" Private="false" />
+    <Reference Include="XiaoSpireHint" HintPath="$(InkDir)/XiaoSpireHint.dll" Private="false" />
+  </ItemGroup>
+</Project>

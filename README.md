@@ -1,0 +1,49 @@
+![AdvisorLink](banner.png)
+
+# AdvisorLink 1.1.0 独立联动版
+
+适用于 Windows 版《杀戮尖塔 2》v0.115.0。需要分别安装以下两个原作和模型权重。玩家请下载 Release 中的安装包，源码压缩包不含 DLL。
+
+[项目主页](https://github.com/baiye24/AdvisorLink) · [下载玩家安装包](https://github.com/baiye24/AdvisorLink/releases/latest) · [反馈问题](https://github.com/baiye24/AdvisorLink/issues)
+
+AdvisorLink 协调两个独立安装的 Mod。战斗中优先显示 Ink Spark 的出牌和选牌建议，地图、奖励、商店与事件由 SpireAdvisor 提供建议。单人保留自动操作，联机只给自己提示。
+
+## 安装
+
+1. 退出游戏。升级前先将旧联动 Mod 整个移出 mods，重新启用 AdvisorLink。若以前安装过合并版，先将其整个目录移到 mods 外，保留个人配置和模型。不要在合并版上覆盖安装。
+2. 从 [SpireAdvisor v1.9.0 正式发布页](https://github.com/YuuLuo/spire-advisor/releases/tag/v1.9.0) 下载 SpireAdvisor-v1.9.0-STS2-v0.115.0.zip。把压缩包内 mod 目录下的 SpireAdvisor 整个文件夹复制到游戏 mods 目录。不要同时启用工坊旧版。
+3. 在 [Steam 工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666) 订阅 Ink Spark’s Fight Helper，适配版本为 0.1.46。已有相同版本的本地原版时只启用一份。
+4. 从 [SpireNet Releases](https://github.com/YuuLuo/spirenet/releases) 下载适配的六角色权重。将解压后的 .pt 文件直接放入 `%LOCALAPPDATA%\SpireAdvisor\models`。已安装同一套权重可直接复用。原版 SpireAdvisor 首次运行可能需要联网准备 Python 环境。
+5. 下载 Release 中的 AdvisorLink-1.1.0.zip，将解压后的 AdvisorLink 文件夹放入游戏 mods 目录，确认文件位于 `mods\AdvisorLink\AdvisorLink.dll` 和 `mods\AdvisorLink\AdvisorLink.json`。在游戏的模组列表启用 SpireAdvisor、XiaoSpireHint 和 AdvisorLink。若手动排序，把 AdvisorLink 放在另外两个之后。
+6. 在 F11 中将角色模型设为自动。成功加载后，游戏日志中出现 `[AdvisorLink] Ready`。若显示 `Integration disabled`，当前原版文件与适配版本不匹配，请勿依赖联动或联机限制。
+
+## 战斗搜索宽度
+
+普通怪和精英使用 512，普通 Boss 使用 2048，最后一幕的最终 Boss 使用 4096。末幕双 Boss 时第一场使用 2048，第二场使用 4096。出牌与战斗中的选牌提示沿用同一宽度。离开 Boss 战后恢复 512。
+
+此策略对单人和多人本机提示均生效。F2 打开战斗面板后，设置中的宽度显示 Auto。不会把 Boss 宽度写回个人配置。4096 可能延长等待时间，按 F3 可提前结束长搜索。尚未验证整体胜率提升。
+
+## 使用
+
+- F1 切换 Ink 战斗提示，F2 开关战斗面板，F3 提前停止长搜索。F6 至 F11 留给顾问。原版 Ink 的自动操作和速度快捷键在联动时停用，单人仍可从 F2 面板操作。
+- Ink 正在搜索或显示推荐时，顾问让出提示。战斗无法给出建议时由顾问接手。商店、地图、奖励和事件保留顾问逻辑。战士在顾问接手时会对部分手牌进行回合内的斩杀与防御搜索。
+- 联机时只提示本机玩家，不代打、不代选、不投票。Ink 使用本机角色和实际敌人状态进行单人视角推演，可读取本人的实际牌序。不会推演队友的后续操作，不完整支持队友目标牌、多人专属联动和自定义角色。队友改变局面后需等待重新计算。
+- 本版通过运行时补丁协调原版模块，两位原作者更新二进制文件后可能需要重新适配。此版本尚未完成真人联机验证。
+- 退出游戏后将 AdvisorLink 移出 mods 可解除联动，恢复两个原版各自的行为。原版不提供这里的多人适配。
+
+感谢 [雨落丶星尘 / YuuLuo](https://space.bilibili.com/52652082) 的 SpireAdvisor 和 SpireNet，以及 [黑糖小小姐 / Ink Spark](https://space.bilibili.com/392781262) 的 Fight Helper。AdvisorLink 是非官方联动组件，未打包两位作者的模组、求解核心和权重。
+
+
+## 从源码构建
+
+需要 .NET 9 SDK 和上述两个原版 Mod。将示例路径换成你的游戏与工坊安装目录。在仓库根目录运行以下 PowerShell 命令。
+
+```powershell
+dotnet build AdvisorLink.csproj -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\Slay the Spire 2" -p:InkDir="D:\SteamLibrary\steamapps\workshop\content\2868840\3833912666"
+```
+
+InkDir 指向含 XiaoSpireHint.dll 的文件夹。本地安装在游戏 mods/XiaoSpireHint 时可省略该参数。将 bin/Release/net9.0 中的 AdvisorLink.dll 和 AdvisorLink.json 复制到 mods/AdvisorLink。仓库不含原作 DLL、模型或游戏文件。联动按两个依赖的具体程序集版本标识检查兼容性，即使版本号相同，重新编译的 DLL 也可能不匹配。
+
+## English
+
+AdvisorLink is an unofficial integration for SpireAdvisor v1.9.0 and Ink Spark’s Fight Helper v0.1.46 on Windows. Install both original mods and the SpireNet weights separately. Ink takes priority during combat. SpireAdvisor handles route, reward, event and shop advice. Multiplayer is local advice only. Live co-op compatibility has not been verified.

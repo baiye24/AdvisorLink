@@ -1,0 +1,151 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
+using HarmonyLib;
+using MegaCrit.Sts2.Core.Modding;
+using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.Context;
+using MegaCrit.Sts2.Core.Entities.Players;
+using SpireAdvisor.Advisor;
+using SpireAdvisor.Decisions;
+using SpireAdvisor.Game;
+using SpireAdvisor.Net;
+using SpireAdvisor.Ui;
+using SpireHost.Driver;
+using X=XiaoSpireHint;
+[assembly: AssemblyTitle("AdvisorLink")]
+[assembly: AssemblyCompany("baiye24")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
+namespace AdvisorLink;
+
+[ModInitializer("Init")]
+public static partial class Bridge {
+    const string Id="baiye24.advisorlink.coop.v1";
+    static Harmony h;
+    static int seat;
+    static bool multi;
+    static bool paused,restore;
+    public static void Init(){
+        if(h!=null)return;
+        try {
+            Install();
+            Godot.GD.Print("[AdvisorLink] Ready / SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+        } catch(Exception ex) {
+            h?.UnpatchAll(Id); h=null;
+            Godot.GD.PrintErr("[AdvisorLink] Integration disabled: "+ex);
+        }
+    }
+    static void Hook(Type t,string name,string pre=null,string post=null,string trans=null) {
+        var m=AccessTools.Method(t,name) ?? throw new MissingMethodException(t.FullName,name);
+        HarmonyMethod P(string n)=>n==null?null:new HarmonyMethod(AccessTools.Method(typeof(Bridge),n)??throw new MissingMethodException(n));
+        h.Patch(m,P(pre),P(post),P(trans));
+    }
+    public static void Install(){
+        if(h!=null)return;
+        if(typeof(Scanner).Assembly.ManifestModule.ModuleVersionId.ToString()!="e1f9fdf2-a346-483a-8429-2476f90b1172" ||
+           typeof(X.Entry).Assembly.ManifestModule.ModuleVersionId.ToString()!="d842da4a-4c9e-4940-899f-3375e2cb2e07")
+            throw new NotSupportedException("Install original SpireAdvisor v1.9.0 and XiaoSpireHint v0.1.46 builds");
+        h=new Harmony(Id);
+        Hook(typeof(AutoPlay),"Tick",nameof(MayTick));
+        Hook(typeof(Assist),"Apply",nameof(MayAssist));
+        Hook(typeof(AdvisorLoop),"AssistTop",nameof(MayAssist));
+        Hook(typeof(Scanner),"Scan",trans:nameof(Adjust));
+        Hook(typeof(Scanner),"BuildDecision",trans:nameof(Adjust));
+        Hook(typeof(CombatDecision),"Enumerate",trans:nameof(Adjust));
+        Hook(typeof(Decision),"Reset",nameof(Acting));
+        Hook(typeof(Decision),"Seal",nameof(Normalize));
+        Hook(typeof(SelectionCapture),"Top",post:nameof(Prompt));
+        Hook(typeof(FrameSource),"Encode",nameof(View));
+        Hook(typeof(RunContext),"SeatScreen",nameof(NoScreen));
+        Hook(typeof(RunContext),"SeatStatusBits",nameof(NoStatus));
+        Hook(typeof(AdvisorLoop),"CurrentRunCharacterId",trans:nameof(Adjust));
+        Hook(typeof(AdvisorLoop),"CurrentRunGameModeEnum",trans:nameof(Adjust));
+        Hook(typeof(AdvisorLoop),"ContextLine",trans:nameof(Adjust));
+        Hook(typeof(AdvisorLoop),"IsInSoloRun",post:nameof(HasRun));
+        Hook(typeof(AdvisorLoop),"OnFrame",trans:nameof(Adjust));
+        Hook(typeof(AdvisorLoop),"RefreshMarks",nameof(MayMark));
+        Hook(typeof(AdvisorLoop),"MarkOnGameUi",nameof(MayMark));
+        Hook(typeof(AdvisorClient),"Post",nameof(SaveFrame));
+        Hook(typeof(AdvisorClient),"TakeReply",post:nameof(Review));
+        SetupInk();
+    }
+    static bool Coop()=>RunManager.Instance?.DebugOnlyGetState()?.Players.Count>1;
+    static bool MayAssist()=>!Coop()&&!Owns();
+    static bool MayTick(AutoPlay __instance){
+        if(MayAssist())return true;
+        __instance.ResetPending();return false;
+    }
+    static bool MayMark()=>!Owns();
+    static int Locate(IReadOnlyList<Player> players){
+        seat=0;multi=players.Count>1;
+        if(!multi)return players.Count;
+        for(int i=0;i<players.Count;i++)if(LocalContext.IsMe(players[i])){seat=i;return 1;}
+        return 0;
+    }
+    static int LocalSeat()=>seat;
+    static void Acting(ref int __2){if(multi)__2=seat;}
+    static void Normalize(Decision __instance){
+        if(!multi)return;
+        __instance.ActingSeat=seat;
+        var a=__instance.Actions;
+        for(int i=0;i<a.Count;i++){var action=a[i];action.Seat=seat;a[i]=action;}
+    }
+    static void Prompt(List<SelectionPrompt> ____open,ref SelectionPrompt __result){
+        if(multi)__result=____open.LastOrDefault(x=>x.IsOpen && x.Player!=null && LocalContext.IsMe(x.Player));
+    }
+    static void View(FrameSource __instance){
+        vocabulary=__instance.Vocab;var o=__instance.Encoder.Options;
+        o.ViewMode=multi?1:0;o.ViewSeat=multi?seat:-1;
+    }
+    static bool NoScreen(ref DecisionKind __result){__result=default;return false;}
+    static bool NoStatus(ref int __result){__result=0;return false;}
+    static void HasRun(ref bool __result){if(!__result && Coop() && RunManager.Instance.IsInProgress)__result=true;}
+
+    // Exact instruction slots belong to the checked upstream build. Preserve branch labels.
+    static IEnumerable<CodeInstruction> Adjust(IEnumerable<CodeInstruction> instructions,MethodBase original){
+        var c=instructions.ToList();
+        void Slot(int i){
+            if(c[i].opcode!=OpCodes.Ldc_I4_0)throw new InvalidProgramException(original.Name);
+            c[i].opcode=OpCodes.Call;c[i].operand=AccessTools.Method(typeof(Bridge),nameof(LocalSeat));
+        }
+        switch(original.Name){
+          case "Scan":
+            if((c[58].operand as MethodInfo)?.Name!="get_Count")throw new InvalidProgramException("Scan");
+            c[58].opcode=OpCodes.Call;c[58].operand=AccessTools.Method(typeof(Bridge),nameof(Locate)); Slot(99);break;
+          case "BuildDecision":Slot(80);Slot(88);break;
+          case "Enumerate":Slot(78);break;
+          case "ContextLine":Slot(81);break;
+          case "CurrentRunCharacterId":c[30].opcode=OpCodes.Blt;Slot(33);Slot(52);break;
+          case "CurrentRunGameModeEnum":c[29].opcode=OpCodes.Blt;break;
+          case "OnFrame":
+
+            if(c[53].opcode!=OpCodes.Ldloc_1 || c[70].opcode!=OpCodes.Ldarg_0 || c[70].labels.Count==0)
+                throw new InvalidProgramException("AdvisorLoop.OnFrame");
+            c.InsertRange(53,new[]{new CodeInstruction(OpCodes.Ldarg_0),CodeInstruction.Call(typeof(Bridge),nameof(Sync)),new CodeInstruction(OpCodes.Brtrue,c[70].labels[0])});
+            break;
+        }
+        return c;
+    }
+    static readonly AccessTools.FieldRef<AdvisorLoop,Hud> HudOf=AccessTools.FieldRefAccess<AdvisorLoop,Hud>("_hud");
+    static readonly AccessTools.FieldRef<AdvisorLoop,Highlighter> MarksOf=AccessTools.FieldRefAccess<AdvisorLoop,Highlighter>("_marks");
+    static readonly AccessTools.FieldRef<AdvisorLoop,long> Marked=AccessTools.FieldRefAccess<AdvisorLoop,long>("_lastMarked");
+    static readonly AccessTools.FieldRef<AdvisorLoop,ulong> Hash=AccessTools.FieldRefAccess<AdvisorLoop,ulong>("_lastHash");
+    static readonly AccessTools.FieldRef<AdvisorLoop,Decision> Asked=AccessTools.FieldRefAccess<AdvisorLoop,Decision>("<AskDecision>k__BackingField");
+    static bool Sync(AdvisorLoop loop){
+        var hud=HudOf(loop);
+        if(Owns()){
+            if(!paused){
+                paused=true;restore=hud.Visible;Asked(loop)=null;
+                MarksOf(loop).Clear(); Marked(loop)=-1;
+            }
+            hud.SetVisible(false);return true;
+        }
+        if(paused){paused=false;hud.SetVisible(restore);loop.RequestImmediateScan();Hash(loop)=0;}
+        return false;
+    }
+}
+
+
