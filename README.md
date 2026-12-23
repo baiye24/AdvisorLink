@@ -36,6 +36,8 @@
 
 AdvisorLink 协调两个独立安装的 Mod。战斗中优先显示 Ink Spark 的出牌和选牌建议，地图、奖励、商店与事件由 SpireAdvisor 提供建议。单人保留自动操作，联机只给自己提示。
 
+**联机只需自己安装，队友无需安装。** 只有想看建议的玩家需要安装 AdvisorLink、SpireAdvisor、Ink Spark 战斗助手和模型权重。当前适配的游戏版本允许双方的这三个 Mod 安装情况不同。尚未完成真人联机测试，无法保证全程同步。
+
 ## 安装
 
 1. 退出游戏。升级前先将旧联动 Mod 整个移出 mods，重新启用 AdvisorLink。若以前安装过合并版，先将其整个目录移到 mods 外，保留个人配置和模型。不要在合并版上覆盖安装。
@@ -56,7 +58,7 @@ AdvisorLink 协调两个独立安装的 Mod。战斗中优先显示 Ink Spark �
 - F1 切换 Ink 战斗提示，F2 开关战斗面板，F3 提前停止长搜索。F6 至 F11 留给顾问。原版 Ink 的自动操作和速度快捷键在联动时停用，单人仍可从 F2 面板操作。
 - Ink 正在搜索或显示推荐时，顾问让出提示。战斗无法给出建议时由顾问接手。商店、地图、奖励和事件保留顾问逻辑。战士在顾问接手时会对部分手牌进行回合内的斩杀与防御搜索。
 - 联机时只提示本机玩家，不代打、不代选、不投票。Ink 使用本机角色和实际敌人状态进行单人视角推演，可读取本人的实际牌序。不会推演队友的后续操作，不完整支持队友目标牌、多人专属联动和自定义角色。队友改变局面后需等待重新计算。
-- 本版通过运行时补丁协调原版模块，两位原作者更新二进制文件后可能需要重新适配。此版本尚未完成真人联机验证。
+- 本版通过运行时补丁协调原版模块，两位原作者更新二进制文件后可能需要重新适配。
 - 退出游戏后将 AdvisorLink 移出 mods 可解除联动，恢复两个原版各自的行为。原版不提供这里的多人适配。
 
 AdvisorLink 是非官方联动组件，未打包两位作者的模组、求解核心和权重。
@@ -74,4 +76,4 @@ InkDir 指向含 XiaoSpireHint.dll 的文件夹。本地安装在游戏 mods/Xia
 
 ## English
 
-AdvisorLink is an unofficial integration for SpireAdvisor v1.9.0 and Ink Spark’s Fight Helper v0.1.46 on Windows. Install both original mods and the SpireNet weights separately. Ink takes priority during combat. SpireAdvisor handles route, reward, event and shop advice. Multiplayer is local advice only. Live co-op compatibility has not been verified.
+AdvisorLink is an unofficial integration for SpireAdvisor v1.9.0 and Ink Spark’s Fight Helper v0.1.46 on Windows. Install both original mods and the SpireNet weights separately. Ink takes priority during combat. SpireAdvisor handles route, reward, event and shop advice. Only players who want local advice need the three mods and model weights. Teammates can play without them. Live co-op compatibility has not been verified.
