@@ -4,7 +4,7 @@
 
 # AdvisorLink v1.1.0 · 双求解器联动
 
-**联机只需自己安装，队友无需安装。** 只有想看建议的玩家需要安装 AdvisorLink、SpireAdvisor、Ink Spark 战斗助手和模型权重。当前适配的游戏版本允许双方的这三个 Mod 安装情况不同。尚未完成真人联机测试，无法保证全程同步。
+**联机只需自己安装，队友无需安装。** 只有想看建议的玩家需要安装 AdvisorLink、SpireAdvisor、Ink Spark 战斗助手和模型权重。当前适配的游戏版本允许双方的这三个 Mod 安装情况不同。联机会有更多复杂情况，如果出现错误可以反馈。
 
 下载 **AdvisorLink-1.1.0.zip**，把其中的 AdvisorLink 文件夹放进游戏 mods 目录。旧联动版请先移出 mods。自动生成的 Source code 压缩包只供开发使用。
 
