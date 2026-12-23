@@ -1,3 +1,5 @@
+感谢 [雨落丶星尘（YuuLuo）](https://space.bilibili.com/52652082) 开发的 [SpireAdvisor](https://github.com/YuuLuo/spire-advisor) 和 [SpireNet](https://github.com/YuuLuo/spirenet)，也感谢 [黑糖小小姐（Ink Spark）](https://space.bilibili.com/392781262) 开发的 [Ink Spark's Fight Helper](https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666)。有了两位作者的作品，才有了 AdvisorLink。
+
 # AdvisorLink v1.1.0 · 双求解器联动
 
 下载 **AdvisorLink-1.1.0.zip**，把其中的 AdvisorLink 文件夹放进游戏 mods 目录。旧联动版请先移出 mods。自动生成的 Source code 压缩包只供开发使用。

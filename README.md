@@ -1,3 +1,5 @@
+感谢 [雨落丶星尘（YuuLuo）](https://space.bilibili.com/52652082) 开发的 [SpireAdvisor](https://github.com/YuuLuo/spire-advisor) 和 [SpireNet](https://github.com/YuuLuo/spirenet)，也感谢 [黑糖小小姐（Ink Spark）](https://space.bilibili.com/392781262) 开发的 [Ink Spark's Fight Helper](https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666)。有了两位作者的作品，才有了 AdvisorLink。
+
 ![AdvisorLink](banner.png)
 
 # AdvisorLink 1.1.0 独立联动版
@@ -31,7 +33,7 @@ AdvisorLink 协调两个独立安装的 Mod。战斗中优先显示 Ink Spark �
 - 本版通过运行时补丁协调原版模块，两位原作者更新二进制文件后可能需要重新适配。此版本尚未完成真人联机验证。
 - 退出游戏后将 AdvisorLink 移出 mods 可解除联动，恢复两个原版各自的行为。原版不提供这里的多人适配。
 
-感谢 [雨落丶星尘 / YuuLuo](https://space.bilibili.com/52652082) 的 SpireAdvisor 和 SpireNet，以及 [黑糖小小姐 / Ink Spark](https://space.bilibili.com/392781262) 的 Fight Helper。AdvisorLink 是非官方联动组件，未打包两位作者的模组、求解核心和权重。
+AdvisorLink 是非官方联动组件，未打包两位作者的模组、求解核心和权重。
 
 
 ## 从源码构建
