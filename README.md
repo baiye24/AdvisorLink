@@ -2,6 +2,30 @@
 
 ![AdvisorLink](banner.png)
 
+## AI 辅助安装提示词
+
+复制下面整段文字，发给能操作你电脑的 AI 助手，或让它带你逐步安装。
+
+```text
+请帮我在 Windows 上安装《杀戮尖塔 2》的 AdvisorLink v1.1.0。
+先阅读 https://github.com/baiye24/AdvisorLink 的安装说明，
+自动定位 Steam 游戏目录，核对游戏版本、已装 Mod 和已有权重。
+如果游戏正在运行，请等我自行退出。保留存档和配置，备份冲突的旧版。
+
+1. 从上述仓库的 v1.1.0 Release 下载 AdvisorLink-1.1.0.zip。
+   如果已通过工坊安装同版，就复用它，不要重复安装。
+2. 从 https://github.com/YuuLuo/spire-advisor/releases/tag/v1.9.0
+   安装 SpireAdvisor，使用压缩包里的 mod/SpireAdvisor 文件夹。
+3. 检查 Ink Spark's Fight Helper 0.1.46。若缺少，请引导我订阅
+   https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666
+4. 从 https://github.com/YuuLuo/spirenet/releases 补齐六角色权重，
+   将 .pt 文件直接放入 %LOCALAPPDATA%\SpireAdvisor\models。
+
+完成后列出安装路径和仍需我操作的步骤，告诉我如何启用三个 Mod、
+用 F11 选择自动模型，以及怎样在日志中确认出现 [AdvisorLink] Ready。
+如果你无法操作我的电脑，请按上述顺序一步步指导我。
+```
+
 # AdvisorLink 1.1.0 独立联动版
 
 适用于 Windows 版《杀戮尖塔 2》v0.115.0。需要分别安装以下两个原作和模型权重。玩家请下载 Release 中的安装包，源码压缩包不含 DLL。
