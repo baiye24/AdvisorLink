@@ -1,17 +1,25 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Godot;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.MonsterMoves.Intents;
+using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Nodes.Screens.CardSelection;
 using MegaCrit.Sts2.Core.Runs;
 using X=XiaoSpireHint;
 using Clock=System.Environment;
@@ -22,7 +30,14 @@ public static partial class Bridge {
     static bool claimed,discard;
     static Player self;
     static CombatState board;
-    static string position,choice;
+    static string position,choice,hintKind,pendingHintKind;
+    static bool inHintAsk;
+    static readonly JsonSerializerOptions hintJsonOpts=new(){Encoder=JavaScriptEncoder.UnsafeRelaxedJsonEscaping};
+    const float PanelMargin=16f,PanelDefaultTop=120f,GrowGap=8f;
+    static string panelConfigPath=Path.Combine(Clock.GetFolderPath(Clock.SpecialFolder.LocalApplicationData),"SpireAdvisor","advisorlink_panel.json");
+    static PanelContainer wiredPanel;
+    static bool panelLoaded,panelCustom,panelDragging;
+    static Vector2 panelSavedPos,panelDragOffset;
     static bool Owns()=>until>Clock.TickCount64;
     static bool Solo()=>X.Reader.Run() is { Players.Count:1 } r && LocalContext.IsMe(r.Players[0]);
     static readonly Dictionary<string,FieldInfo> fields=typeof(X.Entry).GetFields(BindingFlags.NonPublic|BindingFlags.Static).ToDictionary(f=>f.Name);
@@ -62,8 +77,11 @@ public static partial class Bridge {
         Hook(e,"Collect",nameof(BeforeCollect),nameof(AfterCollect));
         Hook(typeof(X.Reader),"CombatInfo",post:nameof(Project));
         Hook(typeof(X.HintPick),"Find",post:nameof(Choice));
+        Hook(e,"AskHintPick",nameof(BeforeHintAsk),nameof(AfterHintAsk));
+        Hook(typeof(X.Core),"Ask",nameof(PatchHintAsk));
         Hook(typeof(X.Overlay),"Draw",nameof(Show),nameof(Drawn));
         Hook(typeof(X.Overlay),"DrawPick",post:nameof(Picked));
+        Hook(typeof(X.Overlay),"Build",post:nameof(AfterBuild));
         Hook(typeof(X.Overlay),"Panel",post:nameof(Panel));
         Hook(typeof(X.Settings),"Load",post:nameof(Keys));
         Hook(typeof(X.Settings),"Read",post:nameof(Keys));
@@ -78,8 +96,8 @@ public static partial class Bridge {
         if(__0!=Key.None)return true;__result="";return false;
     }
     static void AllowPilot(ref bool __0){if(__0&&!Solo())__0=false;}
-    static bool AllowAct(Player __1,ref string __result){
-        if(Solo()&&LocalContext.IsMe(__1))return true;__result="manual";return false;
+    static bool AllowAct(X.Answer __0,Player __1,CombatState __2,ref string __result){
+        if(Solo()&&LocalContext.IsMe(__1)&&!IsUnsafeGambit(__0,__1,__2))return true;__result="manual";return false;
     }
     static void Project(RunState __0,Player __1,ref X.JObj __result){
         if(__0.Players.Count<2 || __result==null)return;
@@ -98,6 +116,7 @@ public static partial class Bridge {
             discard=true;
             if(!Job.IsCompleted && !Read<bool>("_cancelSent"))X.Entry.CancelDeep();
         }
+        hintKind=null;pendingHintKind=null;inHintAsk=false;
         until=0;
     }
     static bool BeforeInk(){
@@ -129,8 +148,9 @@ public static partial class Bridge {
         return true;
     }
     static void AfterInk(){
+        var blocked=IsUnsafeGambit(Read<X.Answer>("_answer"),self,board);
         var running=Job!=null && !discard && (X.Settings.Hint||X.Pilot.On);
-        until=board!=null && (claimed||running||X.Pilot.On)?Clock.TickCount64+500:0;
+        until=!blocked && board!=null && (claimed||running||X.Pilot.On)?Clock.TickCount64+500:0;
     }
     static bool BeforeCollect(){
         if(!discard)return true;
@@ -144,21 +164,126 @@ public static partial class Bridge {
         }
     }
     static void Choice(ref X.HintScreen __result){
-        if(!Coop())return;
-        if(__result!=null && (self==null || __result.Options.Any(card=>card.Owner!=null && card.Owner!=self)))__result=null;
-        var hs=__result;
-        string id=hs==null?null:hs.Context+"|"+hs.Min+"|"+hs.Max+"|"+string.Join(",",hs.Options.Select(c=>X.Ids.Of(c)));
-        if(id!=choice){choice=id;Invalidate(false);}
+        if(Coop()){
+            if(__result!=null && (self==null || __result.Options.Any(card=>card.Owner!=null && card.Owner!=self)))__result=null;
+            var hs=__result;
+            string id=hs==null?null:hs.Context+"|"+hs.Min+"|"+hs.Max+"|"+string.Join(",",hs.Options.Select(c=>X.Ids.Of(c)));
+            if(id!=choice){choice=id;Invalidate(false);}
+        }
+        hintKind=ResolveHintKind(__result);
+    }
+    static object ReadField(object o,string name){
+        for(var t=o?.GetType();t!=null;t=t.BaseType){
+            var f=t.GetField(name,BindingFlags.DeclaredOnly|BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic);
+            if(f!=null)return f.GetValue(o);
+        }
+        return null;
+    }
+    static string SelectKindFor(string context,int max,bool upgradeMode,CardSelectorPrefs? prefs,IReadOnlyList<CardModel> options,bool discardPile,string lastPlayed){
+        if(context=="FromHand"){
+            if(upgradeMode)return "upgrade";
+            if(max!=1)return null;
+            if(prefs.HasValue){
+                if(X.Text.SameKey(prefs.Value.Prompt,CardSelectorPrefs.ExhaustSelectionPrompt))return "exhaust";
+                if(X.Text.SameKey(prefs.Value.Prompt,CardSelectorPrefs.DiscardSelectionPrompt))return "discard";
+                string prompt=(X.Text.Raw(prefs.Value.Prompt)??"").ToLowerInvariant();
+                if(prompt.Contains("消耗")||prompt.Contains("exhaust"))return "exhaust";
+                if(prompt.Contains("丢弃")||prompt.Contains("discard"))return "discard";
+            }
+            return lastPlayed switch{"BURNING_PACT" or "TRUE_GRIT" or "BRAND"=>"exhaust",_=>null};
+        }
+        if(context=="FromCombatPile"){
+            if(max!=1)return null;
+            if(discardPile && lastPlayed=="HEADBUTT")return "top";
+            if(prefs.HasValue){
+                string prompt=(X.Text.Raw(prefs.Value.Prompt)??"").ToLowerInvariant();
+                if(prompt.Contains("抽牌堆顶")||prompt.Contains("top of your draw"))return "top";
+            }
+            return null;
+        }
+        if(context=="FromChooseACardScreen"){
+            return options!=null && options.Any(c=>c.Id.Entry=="DISINTEGRATION")?"curse":null;
+        }
+        return null;
+    }
+    static string ResolveHintKind(X.HintScreen hs){
+        if(hs==null)return null;
+        CardSelectorPrefs? prefs=null;
+        bool upgradeMode=false;
+        bool discardPile=false;
+        if(hs.Context=="FromHand"){
+            var hand=NPlayerHand.Instance;
+            if(hand!=null && GodotObject.IsInstanceValid(hand)){
+                upgradeMode=hand.CurrentMode==NPlayerHand.Mode.UpgradeSelect;
+                if(ReadField(hand,"_prefs") is CardSelectorPrefs hp)prefs=hp;
+            }
+        }else if(hs.Screen is NCardGridSelectionScreen){
+            if(ReadField(hs.Screen,"_prefs") is CardSelectorPrefs gp)prefs=gp;
+            if(hs.Screen is NCombatPileCardSelectScreen && ReadField(hs.Screen,"_pile") is CardPile pile && self?.PlayerCombatState!=null)
+                discardPile=pile==self.PlayerCombatState.DiscardPile;
+        }
+        string lastPlayed=X.Pilot.LastPlayedKey;
+        if(lastPlayed==null && board!=null && self!=null && CombatManager.Instance?.History is {} hist)
+            lastPlayed=hist.CardPlaysStarted.Where(e=>e.HappenedThisTurn(board)&&e.CardPlay.Player==self).LastOrDefault()?.CardPlay?.Card?.Id.Entry;
+        return SelectKindFor(hs.Context,hs.Max,upgradeMode,prefs,hs.Options,discardPile,lastPlayed);
+    }
+    static string InjectSelectKind(string json,string kind){
+        if(string.IsNullOrEmpty(json)||string.IsNullOrEmpty(kind))return json;
+        var node=JsonNode.Parse(json);
+        if(node?["select"] is JsonObject sel && sel["kind"]==null){
+            sel["kind"]=kind;
+            return node.ToJsonString(hintJsonOpts);
+        }
+        return json;
+    }
+    static void BeforeHintAsk(X.HintScreen __3){
+        pendingHintKind=hintKind??ResolveHintKind(__3);
+        inHintAsk=true;
+    }
+    static void AfterHintAsk(){
+        inHintAsk=false;
+        pendingHintKind=null;
+    }
+    static void PatchHintAsk(ref string __0){
+        if(!inHintAsk)return;
+        string kind=pendingHintKind;
+        inHintAsk=false;
+        pendingHintKind=null;
+        if(!string.IsNullOrEmpty(kind)&&__0!=null)__0=InjectSelectKind(__0,kind);
     }
     static bool Show(X.Answer __0,Player __1,CombatState __2){
-        if(self!=null && __1==self && __2==board && (!Coop()||LocalAnswer(__0,__1,__2)))return true;
+        if(self!=null && __1==self && __2==board && !IsUnsafeGambit(__0,__1,__2) && (!Coop()||LocalAnswer(__0,__1,__2)))return true;
         X.Overlay.Hide();return false;
+    }
+    static bool ShouldRejectGambit(bool hasGambitPower,int playerHp,int playerBlock,int incomingDamage,int totalEnemyHp)
+        => !hasGambitPower && incomingDamage>=0 && incomingDamage<playerHp+playerBlock && totalEnemyHp>80;
+    static bool IsUnsafeGambit(X.Answer a,Player p,CombatState c){
+        if(a==null || a.NoWin || a.Err!=null || a.Act!="play" || p?.PlayerCombatState==null || p.Creature==null || c==null)return false;
+        var card=p.PlayerCombatState.Hand.Cards.FirstOrDefault(x=>X.Ids.Of(x)==a.Card);
+        if(card==null || card.Id.Entry!="THE_GAMBIT")return false;
+        if(p.Creature.Powers.Any(pw=>pw.Id.Entry=="THE_GAMBIT_POWER"))return false;
+        int totalEnemyHp=0;
+        long incoming=0;
+        var targets=new List<Creature>{p.Creature};
+        foreach(var enemy in c.Enemies){
+            if(!enemy.IsAlive)continue;
+            totalEnemyHp+=enemy.CurrentHp+enemy.Block;
+            var move=enemy.Monster?.NextMove;
+            if(move?.Intents==null)return false;
+            foreach(var intent in move.Intents){
+                if(intent is AttackIntent atk){
+                    int dmg=atk.GetSingleDamage(targets,enemy);
+                    incoming+=(long)dmg*Math.Max(1,atk.Repeats);
+                }
+            }
+        }
+        return ShouldRejectGambit(false,p.Creature.CurrentHp,p.Creature.Block,(int)Math.Min(int.MaxValue,incoming),totalEnemyHp);
     }
     static void Drawn(bool __runOriginal,Godot.Panel ____frame,Godot.Panel ____cardFrame){
         if(__runOriginal && (____frame?.Visible==true || (GodotObject.IsInstanceValid(____cardFrame) && ____cardFrame.Visible)))claimed=true;
     }
     static void Picked(int[] __1,List<Godot.Panel> ____pickFrames){if(__1?.Length>0 && !discard && ____pickFrames.Any(x=>GodotObject.IsInstanceValid(x)&&x.Visible))claimed=true;}
-    static void Panel(bool __2,Button ____pilotBtn,Button ____paceBtn,Label ____title,Button ____beamBtn){
+    static void Panel(bool __2,Button ____pilotBtn,Button ____paceBtn,Label ____title,Button ____beamBtn,PanelContainer ____panel,PanelContainer ____growPanel){
         if(!__2 || ____pilotBtn==null || ____paceBtn==null)return;
         bool coop=Coop();____pilotBtn.Visible=____paceBtn.Visible=!coop;
         if(coop && ____title!=null)____title.Text="Ink Spark · 联机仅提示";
@@ -166,6 +291,128 @@ public static partial class Bridge {
             ____beamBtn.Text=X.S.T("beam")+currentBeam+" · Auto";
             ____beamBtn.Disabled=true;
         }
+        WirePanel(____panel,____title,____growPanel);
+        ApplyPanelLayout(____panel,____growPanel);
+    }
+    static void AfterBuild(PanelContainer ____panel,Label ____title,PanelContainer ____growPanel){
+        WirePanel(____panel,____title,____growPanel);
+        ApplyPanelLayout(____panel,____growPanel);
+    }
+    static Vector2 ClampPanel(Vector2 pos,Vector2 size,Vector2 viewport){
+        float maxX=Math.Max(0f,viewport.X-size.X);
+        float maxY=Math.Max(0f,viewport.Y-size.Y);
+        return new Vector2(Math.Clamp(pos.X,0f,maxX),Math.Clamp(pos.Y,0f,maxY));
+    }
+    static Vector2 DefaultPanelPos(Vector2 size,Vector2 viewport)=>
+        ClampPanel(new Vector2(viewport.X-size.X-PanelMargin,PanelDefaultTop),size,viewport);
+    static Vector2 ResolvePanelPos(bool custom,Vector2 savedPos,Vector2 size,Vector2 viewport)=>
+        custom?ClampPanel(savedPos,size,viewport):DefaultPanelPos(size,viewport);
+    static Vector2 ResolveGrowPos(Vector2 panelPos,Vector2 panelSize,Vector2 growSize,Vector2 viewport){
+        float rightX=panelPos.X+panelSize.X+GrowGap;
+        float rawX=(rightX+growSize.X<=viewport.X)?rightX:(panelPos.X-growSize.X-GrowGap);
+        float maxX=Math.Max(0f,viewport.X-growSize.X);
+        float maxY=Math.Max(0f,viewport.Y-growSize.Y);
+        return new Vector2(Math.Clamp(rawX,0f,maxX),Math.Clamp(panelPos.Y,0f,maxY));
+    }
+    static Vector2 EffectiveSize(Control c){
+        Vector2 min=c.GetCombinedMinimumSize();
+        Vector2 cur=c.Size;
+        if(cur.X<=1f||cur.Y<=1f)return new Vector2(min.X>0f?min.X:cur.X,min.Y>0f?min.Y:cur.Y);
+        return new Vector2(Math.Max(cur.X,min.X),Math.Max(cur.Y,min.Y));
+    }
+    static void LoadPanelPos(){
+        if(panelLoaded)return;
+        panelLoaded=true;
+        if(string.IsNullOrEmpty(panelConfigPath)||!File.Exists(panelConfigPath))return;
+        var node=JsonNode.Parse(File.ReadAllText(panelConfigPath));
+        if(node is JsonObject obj && obj["x"] is JsonValue xv && obj["y"] is JsonValue yv &&
+           xv.TryGetValue<double>(out double x) && yv.TryGetValue<double>(out double y) &&
+           double.IsFinite(x) && double.IsFinite(y)){
+            panelSavedPos=new Vector2((float)x,(float)y);
+            panelCustom=true;
+        }
+    }
+    static void SavePanelPos(Vector2 pos){
+        if(string.IsNullOrEmpty(panelConfigPath))return;
+        string dir=Path.GetDirectoryName(panelConfigPath);
+        if(!string.IsNullOrEmpty(dir))Directory.CreateDirectory(dir);
+        File.WriteAllText(panelConfigPath,new JsonObject{["x"]=pos.X,["y"]=pos.Y}.ToJsonString());
+    }
+    static void ClearPanelPos(){
+        panelCustom=false;
+        panelSavedPos=default;
+        if(!string.IsNullOrEmpty(panelConfigPath)&&File.Exists(panelConfigPath))File.Delete(panelConfigPath);
+    }
+    static void PositionGrowPanel(PanelContainer panel,PanelContainer growPanel,Vector2 panelSize,Vector2 viewport){
+        if(growPanel==null||!GodotObject.IsInstanceValid(growPanel)||!growPanel.Visible)return;
+        growPanel.Position=ResolveGrowPos(panel.Position,panelSize,EffectiveSize(growPanel),viewport);
+    }
+    static void ApplyPanelLayout(PanelContainer panel,PanelContainer growPanel){
+        if(panel==null||!GodotObject.IsInstanceValid(panel))return;
+        LoadPanelPos();
+        Vector2 vp=panel.GetViewportRect().Size;
+        if(vp.X<=0f||vp.Y<=0f)return;
+        Vector2 size=EffectiveSize(panel);
+        if(size.X<=0f||size.Y<=0f)return;
+        if(!panelDragging)panel.Position=ResolvePanelPos(panelCustom,panelSavedPos,size,vp);
+        PositionGrowPanel(panel,growPanel,size,vp);
+    }
+    static void WirePanel(PanelContainer panel,Label title,PanelContainer growPanel){
+        if(panel==null||!GodotObject.IsInstanceValid(panel)||wiredPanel==panel)return;
+        wiredPanel=panel;
+        panelDragging=false;
+        panel.MouseFilter=Control.MouseFilterEnum.Stop;
+        panel.MouseDefaultCursorShape=Control.CursorShape.Move;
+        if(title!=null&&GodotObject.IsInstanceValid(title)){
+            title.MouseFilter=Control.MouseFilterEnum.Pass;
+            title.MouseDefaultCursorShape=Control.CursorShape.Move;
+        }
+        panel.GuiInput+=(InputEvent ev)=>{
+            if(!GodotObject.IsInstanceValid(panel))return;
+            if(ev is InputEventMouseButton mb && mb.ButtonIndex==MouseButton.Left){
+                if(mb.Pressed && mb.DoubleClick){
+                    panelDragging=false;
+                    ClearPanelPos();
+                    ApplyPanelLayout(panel,growPanel);
+                    panel.AcceptEvent();
+                }else if(mb.Pressed){
+                    panelDragOffset=panel.GetViewport().GetMousePosition()-panel.Position;
+                    panelDragging=true;
+                    panel.AcceptEvent();
+                }else if(panelDragging){
+                    panelDragging=false;
+                    Vector2 vp=panel.GetViewportRect().Size;
+                    Vector2 size=EffectiveSize(panel);
+                    Vector2 clamped=vp.X>0f&&vp.Y>0f?ClampPanel(panel.Position,size,vp):panel.Position;
+                    panel.Position=clamped;
+                    panelSavedPos=clamped;
+                    panelCustom=true;
+                    SavePanelPos(clamped);
+                    PositionGrowPanel(panel,growPanel,size,vp);
+                    panel.AcceptEvent();
+                }
+            }else if(ev is InputEventMouseMotion && panelDragging){
+                Vector2 vp=panel.GetViewportRect().Size;
+                Vector2 size=EffectiveSize(panel);
+                if(!Input.IsMouseButtonPressed(MouseButton.Left)){
+                    panelDragging=false;
+                    Vector2 clamped=vp.X>0f&&vp.Y>0f?ClampPanel(panel.Position,size,vp):panel.Position;
+                    panel.Position=clamped;
+                    panelSavedPos=clamped;
+                    panelCustom=true;
+                    SavePanelPos(clamped);
+                    PositionGrowPanel(panel,growPanel,size,vp);
+                    return;
+                }
+                Vector2 next=panel.GetViewport().GetMousePosition()-panelDragOffset;
+                if(vp.X>0f&&vp.Y>0f)next=ClampPanel(next,size,vp);
+                panel.Position=next;
+                panelSavedPos=next;
+                panelCustom=true;
+                if(vp.X>0f&&vp.Y>0f)PositionGrowPanel(panel,growPanel,size,vp);
+                panel.AcceptEvent();
+            }
+        };
     }
     private static bool LocalAnswer(X.Answer a, Player p, CombatState c) {
         if(a==null || a.NoWin || a.Err!=null || !LocalContext.IsMe(p))return false;

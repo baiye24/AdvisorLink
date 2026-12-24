@@ -17,8 +17,8 @@ using SpireHost.Driver;
 using X=XiaoSpireHint;
 [assembly: AssemblyTitle("AdvisorLink")]
 [assembly: AssemblyCompany("baiye24")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 namespace AdvisorLink;
 
 [ModInitializer("Init")]
@@ -32,7 +32,7 @@ public static partial class Bridge {
         if(h!=null)return;
         try {
             Install();
-            Godot.GD.Print("[AdvisorLink] Ready / SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.0 · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
         } catch(Exception ex) {
             h?.UnpatchAll(Id); h=null;
             Godot.GD.PrintErr("[AdvisorLink] Integration disabled: "+ex);
