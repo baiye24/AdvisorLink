@@ -1,3 +1,13 @@
+> [!IMPORTANT]
+> **【重要提示】单独订阅或单独安装本 Mod 无效！请务必先看安装步骤**
+>
+> 本项仅提供联动桥接组件，不包含两位原作与模型权重。单独安装后游戏内无法生效，必须额外安装以下 3 项（缺一不可）：
+> 1. **SpireAdvisor v1.9.0**（必须从 [GitHub 下载](https://github.com/YuuLuo/spire-advisor/releases/tag/v1.9.0)，请勿使用工坊旧版）
+> 2. **Ink Spark's Fight Helper v0.1.46**（[前往创意工坊订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666)）
+> 3. **SpireNet 六角色模型权重**（从 [GitHub 下载](https://github.com/YuuLuo/spirenet/releases) `.pt` 文件直接放入 `%LOCALAPPDATA%\SpireAdvisor\models`）
+>
+> 如果嫌手动安装麻烦，可直接复制下方「AI 辅助安装提示词」发给能操作电脑的 AI 助手一键完成。
+
 感谢 [雨落丶星尘（YuuLuo）](https://space.bilibili.com/52652082) 开发的 [SpireAdvisor](https://github.com/YuuLuo/spire-advisor) 和 [SpireNet](https://github.com/YuuLuo/spirenet)，也感谢 [黑糖小小姐（Ink Spark）](https://space.bilibili.com/392781262) 开发的 [Ink Spark's Fight Helper](https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666)。SpireAdvisor 是很棒的求解器，不过实测下来存在部分局内犯糖的问题。黑糖小小姐也是我很喜欢的 UP 主，看了她的作品之后，刚好感觉能解决 AI 局内犯糖的问题，于是开发了把两者优点结合的 AdvisorLink Mod。再次感谢两位的佳作！
 
 **B 站视频** · [SpireAdvisor 介绍与安装指南](https://www.bilibili.com/video/BV1a9kxznECc/) · [Ink Spark 战斗求解器介绍](https://www.bilibili.com/video/BV1gr4t6AEqr/)
