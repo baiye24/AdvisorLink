@@ -78,7 +78,7 @@ public static partial class Bridge {
         Hook(typeof(X.Reader),"CombatInfo",post:nameof(Project));
         Hook(typeof(X.HintPick),"Find",post:nameof(Choice));
         Hook(e,"AskHintPick",nameof(BeforeHintAsk),nameof(AfterHintAsk));
-        Hook(typeof(X.Core),"Ask",nameof(PatchHintAsk));
+        Hook(typeof(X.Core),"Ask",nameof(BeforeAsk),nameof(RememberAsk));
         Hook(typeof(X.Overlay),"Draw",nameof(Show),nameof(Drawn));
         Hook(typeof(X.Overlay),"DrawPick",post:nameof(Picked));
         Hook(typeof(X.Overlay),"Build",post:nameof(AfterBuild));
@@ -125,23 +125,27 @@ public static partial class Bridge {
         CheckMode();
         claimed=false;
         var r=X.Reader.Run();var p=X.Reader.Me(r);var c=X.Reader.Combat();
-        currentBeam=InkEnabled?CombatWidth(r,c):512;
+        currentBeam=CombatWidth(r,c);
         bool coop=r!=null && r.Players.Count>1;
         if((coop || !InkEnabled) && X.Pilot.On)X.Pilot.Set(false);
         if(c==null||p?.PlayerCombatState==null||!p.Creature.IsAlive||!LocalContext.IsMe(p)||CombatManager.Instance.IsOverOrEnding){c=null;p=null;}
         string key=null;
-        if(InkEnabled && coop && c!=null){
+        if(coop && c!=null){
             var b=new StringBuilder(X.Reader.Version(p,c,Read<long>("_actions")));
             foreach(var card in p.PlayerCombatState.Hand.Cards)b.Append('/').Append(X.Ids.Of(card));
+            b.Append("|potions");
+            foreach(var slot in p.PotionSlots)b.Append('/').Append(slot?.Id.Entry);
             void Unit(Creature u){
                 if(u==null)return;
-                b.Append('|').Append(u.CombatId).Append(':').Append(u.Monster?.NextMove?.Id);
+                b.Append('|').Append(u.CombatId).Append(':').Append(u.CurrentHp).Append(':').Append(u.Block)
+                 .Append(':').Append(u.Monster?.NextMove?.Id);
                 foreach(var power in u.Powers)b.Append('/').Append(power.Id.Entry).Append(':').Append(power.Amount);
             }
             Unit(p.Creature);Unit(p.Osty);foreach(var enemy in c.Enemies)Unit(enemy);
             key=b.ToString();
         }
         bool changed=c!=board || p!=self;
+        if(changed)lastRequest=default;
         if(changed || key!=position){Invalidate(changed);board=c;self=p;position=key;choice=null;}
         if(discard && Job?.IsCompleted==true)BeforeCollect();
         if(coop && c==null && X.Reader.Combat()!=null){
@@ -247,6 +251,37 @@ public static partial class Bridge {
     static void AfterHintAsk(){
         inHintAsk=false;
         pendingHintKind=null;
+    }
+    // The native solver consumes a step on repeated calls. Scope the last
+    // request to the current combat and local player, not to SL visibility.
+    static (string Json,Task<X.Answer> Work) lastRequest;
+    static bool Reusable(X.Answer a)=>a!=null && a.Err==null && !a.NoWin &&
+        (a.Act=="end" || (a.Act=="play" && a.Card>=0) || (a.Act=="potion" && a.Slot>=0)
+         || (a.Act=="cards" && a.Cards!=null));
+
+    // LocalAnswer may normalize a target and the picker owns its card array.
+    // Keep the original result private and hand each consumer a separate copy.
+    static async Task<X.Answer> AnswerCopy(Task<X.Answer> work){
+        var a=await work.ConfigureAwait(false);
+        if(a==null)return null;
+        return new X.Answer{Act=a.Act,Card=a.Card,Target=a.Target,Slot=a.Slot,
+            Cards=a.Cards==null?null:(int[])a.Cards.Clone(),Err=a.Err,What=a.What,
+            WaitMs=a.WaitMs,NoWin=a.NoWin};
+    }
+    static bool BeforeAsk(ref string __0,ref Task<X.Answer> __result){
+        PatchHintAsk(ref __0);
+        if(!InkEnabled || board==null || self==null || string.IsNullOrEmpty(__0))return true;
+        var (json,work)=lastRequest;
+        if(work==null || !string.Equals(json,__0,StringComparison.Ordinal))return true;
+        if(work.IsCompleted && (!work.IsCompletedSuccessfully || !Reusable(work.Result)))return true;
+        __result=AnswerCopy(work);
+        if(wiredPanel!=null)GD.Print("[AdvisorLink] Reusing Ink recommendation for unchanged combat state");
+        return false;
+    }
+    static void RememberAsk(string __0,ref Task<X.Answer> __result,bool __runOriginal){
+        if(!__runOriginal || __result==null || !InkEnabled || board==null || self==null)return;
+        lastRequest=(__0,__result);
+        __result=AnswerCopy(__result);
     }
     static void PatchHintAsk(ref string __0){
         if(!inHintAsk)return;
