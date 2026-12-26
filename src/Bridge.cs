@@ -17,8 +17,8 @@ using SpireHost.Driver;
 using X=XiaoSpireHint;
 [assembly: AssemblyTitle("AdvisorLink")]
 [assembly: AssemblyCompany("baiye24")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyFileVersion("1.2.1.0")]
 namespace AdvisorLink;
 
 [ModInitializer("Init")]
@@ -32,7 +32,7 @@ public static partial class Bridge {
         if(h!=null)return;
         try {
             Install();
-            Godot.GD.Print("[AdvisorLink] Ready / v1.2.0 · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.1 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
         } catch(Exception ex) {
             h?.UnpatchAll(Id); h=null;
             Godot.GD.PrintErr("[AdvisorLink] Integration disabled: "+ex);
@@ -65,7 +65,7 @@ public static partial class Bridge {
         Hook(typeof(AdvisorLoop),"CurrentRunGameModeEnum",trans:nameof(Adjust));
         Hook(typeof(AdvisorLoop),"ContextLine",trans:nameof(Adjust));
         Hook(typeof(AdvisorLoop),"IsInSoloRun",post:nameof(HasRun));
-        Hook(typeof(AdvisorLoop),"OnFrame",trans:nameof(Adjust));
+        Hook(typeof(AdvisorLoop),"OnFrame",pre:nameof(RefreshAdvisor),trans:nameof(Adjust));
         Hook(typeof(AdvisorLoop),"RefreshMarks",nameof(MayMark));
         Hook(typeof(AdvisorLoop),"MarkOnGameUi",nameof(MayMark));
         Hook(typeof(AdvisorClient),"Post",nameof(SaveFrame));
@@ -147,5 +147,3 @@ public static partial class Bridge {
         return false;
     }
 }
-
-

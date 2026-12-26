@@ -38,7 +38,7 @@ public static partial class Bridge {
     static PanelContainer wiredPanel;
     static bool panelLoaded,panelCustom,panelDragging;
     static Vector2 panelSavedPos,panelDragOffset;
-    static bool Owns()=>until>Clock.TickCount64;
+    static bool Owns()=>InkEnabled && until>Clock.TickCount64;
     static bool Solo()=>X.Reader.Run() is { Players.Count:1 } r && LocalContext.IsMe(r.Players[0]);
     static readonly Dictionary<string,FieldInfo> fields=typeof(X.Entry).GetFields(BindingFlags.NonPublic|BindingFlags.Static).ToDictionary(f=>f.Name);
     static T Read<T>(string key)=>(T)fields[key].GetValue(null);
@@ -86,18 +86,20 @@ public static partial class Bridge {
         Hook(typeof(X.Settings),"Load",post:nameof(Keys));
         Hook(typeof(X.Settings),"Read",post:nameof(Keys));
         Hook(typeof(X.Overlay),"KeyTag",nameof(KeyLabel));
+        Hook(typeof(X.Settings),"ToggleHint",post:nameof(CheckMode));
         Keys();
     }
     static void Keys(){
         X.Settings.KeyHint=Key.F1;X.Settings.KeyPanel=Key.F2;X.Settings.KeyCancel=Key.F3;
         X.Settings.KeyPilot=Key.None;X.Settings.KeyPace=Key.None;
+        CheckMode();
     }
     static bool KeyLabel(Key __0,ref string __result){
         if(__0!=Key.None)return true;__result="";return false;
     }
-    static void AllowPilot(ref bool __0){if(__0&&!Solo())__0=false;}
+    static void AllowPilot(ref bool __0){if(__0&&(!InkEnabled||!Solo()))__0=false;}
     static bool AllowAct(X.Answer __0,Player __1,CombatState __2,ref string __result){
-        if(Solo()&&LocalContext.IsMe(__1)&&!IsUnsafeGambit(__0,__1,__2))return true;__result="manual";return false;
+        if(InkEnabled&&Solo()&&LocalContext.IsMe(__1)&&!IsUnsafeGambit(__0,__1,__2))return true;__result="manual";return false;
     }
     static void Project(RunState __0,Player __1,ref X.JObj __result){
         if(__0.Players.Count<2 || __result==null)return;
@@ -120,14 +122,15 @@ public static partial class Bridge {
         until=0;
     }
     static bool BeforeInk(){
+        CheckMode();
         claimed=false;
         var r=X.Reader.Run();var p=X.Reader.Me(r);var c=X.Reader.Combat();
-        currentBeam=CombatWidth(r,c);
+        currentBeam=InkEnabled?CombatWidth(r,c):512;
         bool coop=r!=null && r.Players.Count>1;
-        if(coop && X.Pilot.On)X.Pilot.Set(false);
+        if((coop || !InkEnabled) && X.Pilot.On)X.Pilot.Set(false);
         if(c==null||p?.PlayerCombatState==null||!p.Creature.IsAlive||!LocalContext.IsMe(p)||CombatManager.Instance.IsOverOrEnding){c=null;p=null;}
         string key=null;
-        if(coop && c!=null){
+        if(InkEnabled && coop && c!=null){
             var b=new StringBuilder(X.Reader.Version(p,c,Read<long>("_actions")));
             foreach(var card in p.PlayerCombatState.Hand.Cards)b.Append('/').Append(X.Ids.Of(card));
             void Unit(Creature u){
@@ -148,6 +151,7 @@ public static partial class Bridge {
         return true;
     }
     static void AfterInk(){
+        if(!InkEnabled){until=0;return;}
         var blocked=IsUnsafeGambit(Read<X.Answer>("_answer"),self,board);
         var running=Job!=null && !discard && (X.Settings.Hint||X.Pilot.On);
         until=!blocked && board!=null && (claimed||running||X.Pilot.On)?Clock.TickCount64+500:0;
@@ -252,7 +256,7 @@ public static partial class Bridge {
         if(!string.IsNullOrEmpty(kind)&&__0!=null)__0=InjectSelectKind(__0,kind);
     }
     static bool Show(X.Answer __0,Player __1,CombatState __2){
-        if(self!=null && __1==self && __2==board && !IsUnsafeGambit(__0,__1,__2) && (!Coop()||LocalAnswer(__0,__1,__2)))return true;
+        if(InkEnabled && self!=null && __1==self && __2==board && !IsUnsafeGambit(__0,__1,__2) && (!Coop()||LocalAnswer(__0,__1,__2)))return true;
         X.Overlay.Hide();return false;
     }
     static bool ShouldRejectGambit(bool hasGambitPower,int playerHp,int playerBlock,int incomingDamage,int totalEnemyHp)
@@ -283,11 +287,26 @@ public static partial class Bridge {
         if(__runOriginal && (____frame?.Visible==true || (GodotObject.IsInstanceValid(____cardFrame) && ____cardFrame.Visible)))claimed=true;
     }
     static void Picked(int[] __1,List<Godot.Panel> ____pickFrames){if(__1?.Length>0 && !discard && ____pickFrames.Any(x=>GodotObject.IsInstanceValid(x)&&x.Visible))claimed=true;}
-    static void Panel(bool __2,Button ____pilotBtn,Button ____paceBtn,Label ____title,Button ____beamBtn,PanelContainer ____panel,PanelContainer ____growPanel){
+    static void Panel(bool __2,Button ____hintBtn,Button ____pilotBtn,Button ____paceBtn,Label ____title,Button ____beamBtn,PanelContainer ____panel,PanelContainer ____growPanel,Button ____setBtn,VBoxContainer ____setBox,Label ____status,Button ____cancelBtn){
         if(!__2 || ____pilotBtn==null || ____paceBtn==null)return;
-        bool coop=Coop();____pilotBtn.Visible=____paceBtn.Visible=!coop;
-        if(coop && ____title!=null)____title.Text="Ink Spark · 联机仅提示";
-        if(____beamBtn!=null && X.Settings.Open){
+        bool coop=Coop();
+        ____pilotBtn.Visible=____paceBtn.Visible=InkEnabled && !coop;
+        if(____title!=null)____title.Text=ModeTitle(coop);
+        if(____hintBtn!=null){
+            ____hintBtn.Text=ModeButton();
+            if(____hintBtn!=modeButton){
+                modeButton=____hintBtn;
+                modeButton.TooltipText="点击或按 F1 切换打法。SL 优先使用 Ink Spark，NoSL 只用 SpireAdvisor。不会自动读档。";
+            }
+        }
+        if(____setBtn!=null)____setBtn.Visible=InkEnabled;
+        if(!InkEnabled){
+            if(____setBox!=null)____setBox.Visible=false;
+            if(____growPanel!=null)____growPanel.Visible=false;
+            if(____status!=null)____status.Visible=false;
+            if(____cancelBtn!=null)____cancelBtn.Visible=false;
+        }
+        if(InkEnabled && ____beamBtn!=null && X.Settings.Open){
             ____beamBtn.Text=X.S.T("beam")+currentBeam+" · Auto";
             ____beamBtn.Disabled=true;
         }
@@ -436,7 +455,3 @@ public static partial class Bridge {
         return false;
     }
 }
-
-
-
-
