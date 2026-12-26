@@ -20,6 +20,21 @@
 
 [项目主页](https://github.com/baiye24/AdvisorLink) · [下载玩家安装包](https://github.com/baiye24/AdvisorLink/releases/latest) · [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3861726807) · [反馈问题](https://github.com/baiye24/AdvisorLink/issues)
 
+## AI 辅助安装提示词
+
+可以复制下面整段文字，发给能操作你电脑的 AI 助手。
+
+```text
+请帮我在 Windows 上安装或升级《杀戮尖塔 2》的 AdvisorLink v1.2.5。
+先阅读 https://github.com/baiye24/AdvisorLink 的安装说明，检查游戏目录、已装版本和模型。游戏运行中请等我退出，保留存档、设置和权重。
+1. 已订阅 AdvisorLink 就让 Steam 更新。手动安装请从 GitHub v1.2.5 Release 下载 AdvisorLink-1.2.5.zip，备份旧版到 mods 外，只保留一份联动。
+2. 检查 SpireAdvisor v1.9.0，缺少时从 https://github.com/YuuLuo/spire-advisor/releases/tag/v1.9.0 安装压缩包内的 mod/SpireAdvisor。
+3. 检查 Ink Spark's Fight Helper 0.1.46，缺少时引导我订阅 https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666 。
+4. 从 https://github.com/YuuLuo/spirenet/releases 补齐六角色权重，将 .pt 文件直接放入 %LOCALAPPDATA%\SpireAdvisor\models。
+事件预测已内置，无需安装 Event Outcome Preview 或 RandomForeseer。
+完成后列出安装路径和待办，说明怎样启用三个 Mod、用 F11 选择自动模型、用 F1 切换 SL / NoSL，以及怎样在日志中确认 [AdvisorLink] Ready / v1.2.5。
+```
+
 ## v1.2.5 更新日志
 
 **SL 模式现在会在先古和问号事件中，结合本局能预测到的奖励给出建议。** 无需额外安装 Event Outcome Preview 或 RandomForeseer（随机数预测）。
@@ -100,21 +115,6 @@
 | **F11** | 打开 SpireAdvisor 设置，选择自动模型 |
 
 F6 至 F11 以你的顾问键位设置为准。NoSL 只关闭 Ink 的托管，若想完全手动出牌，请同时检查顾问的自动操作设置。联机时不代打、不代选、不投票。
-
-## AI 辅助安装提示词
-
-可以复制下面整段文字，发给能操作你电脑的 AI 助手。
-
-```text
-请帮我在 Windows 上安装或升级《杀戮尖塔 2》的 AdvisorLink v1.2.5。
-先阅读 https://github.com/baiye24/AdvisorLink 的安装说明，检查游戏目录、已装版本和模型。游戏运行中请等我退出，保留存档、设置和权重。
-1. 已订阅 AdvisorLink 就让 Steam 更新。手动安装请从 GitHub v1.2.5 Release 下载 AdvisorLink-1.2.5.zip，备份旧版到 mods 外，只保留一份联动。
-2. 检查 SpireAdvisor v1.9.0，缺少时从 https://github.com/YuuLuo/spire-advisor/releases/tag/v1.9.0 安装压缩包内的 mod/SpireAdvisor。
-3. 检查 Ink Spark's Fight Helper 0.1.46，缺少时引导我订阅 https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666 。
-4. 从 https://github.com/YuuLuo/spirenet/releases 补齐六角色权重，将 .pt 文件直接放入 %LOCALAPPDATA%\SpireAdvisor\models。
-事件预测已内置，无需安装 Event Outcome Preview 或 RandomForeseer。
-完成后列出安装路径和待办，说明怎样启用三个 Mod、用 F11 选择自动模型、用 F1 切换 SL / NoSL，以及怎样在日志中确认 [AdvisorLink] Ready / v1.2.5。
-```
 
 ## SL 模式的战斗搜索宽度
 
