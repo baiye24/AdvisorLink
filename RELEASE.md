@@ -2,7 +2,15 @@
 
 **B 站视频** · [SpireAdvisor 介绍与安装指南](https://www.bilibili.com/video/BV1a9kxznECc/) · [Ink Spark 战斗求解器介绍](https://www.bilibili.com/video/BV1gr4t6AEqr/)
 
-# AdvisorLink v1.2.2 · 修复切换模式后误提示结束回合
+# AdvisorLink v1.2.3 · 战斗面板随内容自动调整大小
+
+## v1.2.3 更新日志
+
+**修复收起设置或切换到 NoSL 后，战斗面板仍占用大片屏幕的问题。**
+
+- **SL 模式**下，展开设置时面板会变大，收起后宽度和高度都会恢复紧凑。
+- **切换到 NoSL** 时，即使设置仍展开，面板也会缩到只容纳标题和模式按钮的大小。
+- 保留已保存的面板位置。此次更新只调整界面布局，快捷键和战斗建议逻辑不变。
 
 ## v1.2.2 更新日志
 
@@ -27,10 +35,10 @@
 
 ## 从旧版升级
 
-退出游戏后，只需将 AdvisorLink 更新到 v1.2.2。已有依赖版本匹配时，保留原作、配置和模型即可。
+退出游戏后，只需将 AdvisorLink 更新到 v1.2.3。已有依赖版本匹配时，保留原作、配置和模型即可。
 
 - **Steam 订阅用户**保留[原订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3861726807)，等 Steam 下载完成后再启动，无需另装 ZIP。
-- **手动安装用户**将旧的 `mods\AdvisorLink` 移到 `mods` 外备份，解压 [AdvisorLink-1.2.2.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.2/AdvisorLink-1.2.2.zip)，把新的 `AdvisorLink` 文件夹放进 `mods`。
+- **手动安装用户**将旧的 `mods\AdvisorLink` 移到 `mods` 外备份，解压 [AdvisorLink-1.2.3.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.3/AdvisorLink-1.2.3.zip)，把新的 `AdvisorLink` 文件夹放进 `mods`。
 - **从手动改用工坊**时先把本地旧联动移出 `mods`，再订阅。请勿同时加载两份联动。
 
 ## 安装
@@ -41,9 +49,9 @@
 2. 从 [SpireAdvisor v1.9.0 正式发布页](https://github.com/YuuLuo/spire-advisor/releases/tag/v1.9.0) 下载 SpireAdvisor-v1.9.0-STS2-v0.115.0.zip。把压缩包内 mod 目录下的 SpireAdvisor 整个文件夹复制到游戏 mods 目录。不要同时启用工坊旧版。
 3. 在 [Steam 工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666) 订阅 Ink Spark's Fight Helper，适配版本为 0.1.46。已有相同版本的本地原版时只启用一份。
 4. 从 [SpireNet Releases](https://github.com/YuuLuo/spirenet/releases) 下载适配的六角色权重。将解压后的 .pt 文件直接放入 `%LOCALAPPDATA%\SpireAdvisor\models`。已安装同一套权重可直接复用。原版 SpireAdvisor 首次运行可能需要联网准备 Python 环境。
-5. 在 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3861726807) 订阅 AdvisorLink，或下载 [AdvisorLink-1.2.2.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.2/AdvisorLink-1.2.2.zip) 手动安装，二选一。手动安装后确认游戏目录下有 `mods\AdvisorLink\AdvisorLink.dll` 和 `mods\AdvisorLink\AdvisorLink.json`。GitHub 的 Source code 压缩包不含 DLL。
+5. 在 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3861726807) 订阅 AdvisorLink，或下载 [AdvisorLink-1.2.3.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.3/AdvisorLink-1.2.3.zip) 手动安装，二选一。手动安装后确认游戏目录下有 `mods\AdvisorLink\AdvisorLink.dll` 和 `mods\AdvisorLink\AdvisorLink.json`。GitHub 的 Source code 压缩包不含 DLL。
 6. 在游戏模组列表启用 SpireAdvisor、XiaoSpireHint 和 AdvisorLink，联动放在两个原作之后。按 F11 把角色模型设为自动。
-7. 游戏日志出现 `[AdvisorLink] Ready / v1.2.2` 表示联动初始化成功。如果出现 `Integration disabled`，请核对原作版本与文件，联机时请先停用自动操作。
+7. 游戏日志出现 `[AdvisorLink] Ready / v1.2.3` 表示联动初始化成功。如果出现 `Integration disabled`，请核对原作版本与文件，联机时请先停用自动操作。
 
 ## 快捷键
 
@@ -65,6 +73,6 @@ F6 至 F11 以你的顾问键位设置为准。NoSL 只关闭 Ink 的托管，�
 
 ## English
 
-In solo and co-op combat, switching back to SL now reuses the same recommendation when the situation is unchanged. This prevents repeated switches from skipping ahead to “End Turn”. Advice updates when you play a card, use a potion or a teammate changes the combat situation. Ink Spark can still recommend ending the turn when appropriate.
+The combat panel now shrinks to fit its contents when you collapse SL settings or switch to NoSL. NoSL shows only the title and mode button, even if settings were open. Your saved panel position is preserved. Hotkeys and combat advice are unchanged.
 
-AdvisorLink v1.2.2 for Windows (STS2 v0.115.0) requires SpireAdvisor v1.9.0, Ink Spark's Fight Helper v0.1.46 and SpireNet weights. Use either the Workshop subscription or the release ZIP. Press F1 or click the combat panel to switch between SL (Ink Spark first) and NoSL (SpireAdvisor only). Fresh installs start in SL with Ink's default settings. Upgrades keep your previous hint setting. F2 toggles the combat panel, F3 stops the current long search, F8 toggles the advisor and F11 opens its settings. Neither mode reloads saves. Co-op advice is local only.
+AdvisorLink v1.2.3 for Windows (STS2 v0.115.0) requires SpireAdvisor v1.9.0, Ink Spark's Fight Helper v0.1.46 and SpireNet weights. Use either the Workshop subscription or the release ZIP. Press F1 or click the combat panel to switch between SL (Ink Spark first) and NoSL (SpireAdvisor only). Fresh installs start in SL with Ink's default settings. Upgrades keep your previous hint setting. F2 toggles the combat panel, F3 stops the current long search, F8 toggles the advisor and F11 opens its settings. Neither mode reloads saves. Co-op advice is local only.

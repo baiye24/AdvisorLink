@@ -368,11 +368,13 @@ public static partial class Bridge {
         float maxY=Math.Max(0f,viewport.Y-growSize.Y);
         return new Vector2(Math.Clamp(rawX,0f,maxX),Math.Clamp(panelPos.Y,0f,maxY));
     }
-    static Vector2 EffectiveSize(Control c){
-        Vector2 min=c.GetCombinedMinimumSize();
-        Vector2 cur=c.Size;
-        if(cur.X<=1f||cur.Y<=1f)return new Vector2(min.X>0f?min.X:cur.X,min.Y>0f?min.Y:cur.Y);
-        return new Vector2(Math.Max(cur.X,min.X),Math.Max(cur.Y,min.Y));
+    // Top-level PanelContainers grow with their children but keep their old
+    // size when rows disappear. Fit both axes before clamping or docking.
+    static Vector2 FitContent(Control panel){
+        var required=panel.GetCombinedMinimumSize();
+        if(required.X>0f && required.Y>0f && !panel.Size.IsEqualApprox(required))
+            panel.ResetSize();
+        return panel.Size;
     }
     static void LoadPanelPos(){
         if(panelLoaded)return;
@@ -399,14 +401,14 @@ public static partial class Bridge {
     }
     static void PositionGrowPanel(PanelContainer panel,PanelContainer growPanel,Vector2 panelSize,Vector2 viewport){
         if(growPanel==null||!GodotObject.IsInstanceValid(growPanel)||!growPanel.Visible)return;
-        growPanel.Position=ResolveGrowPos(panel.Position,panelSize,EffectiveSize(growPanel),viewport);
+        growPanel.Position=ResolveGrowPos(panel.Position,panelSize,FitContent(growPanel),viewport);
     }
     static void ApplyPanelLayout(PanelContainer panel,PanelContainer growPanel){
-        if(panel==null||!GodotObject.IsInstanceValid(panel))return;
+        if(panel==null||!GodotObject.IsInstanceValid(panel)||!panel.IsVisibleInTree())return;
         LoadPanelPos();
         Vector2 vp=panel.GetViewportRect().Size;
         if(vp.X<=0f||vp.Y<=0f)return;
-        Vector2 size=EffectiveSize(panel);
+        Vector2 size=FitContent(panel);
         if(size.X<=0f||size.Y<=0f)return;
         if(!panelDragging)panel.Position=ResolvePanelPos(panelCustom,panelSavedPos,size,vp);
         PositionGrowPanel(panel,growPanel,size,vp);
@@ -436,7 +438,7 @@ public static partial class Bridge {
                 }else if(panelDragging){
                     panelDragging=false;
                     Vector2 vp=panel.GetViewportRect().Size;
-                    Vector2 size=EffectiveSize(panel);
+                    Vector2 size=FitContent(panel);
                     Vector2 clamped=vp.X>0f&&vp.Y>0f?ClampPanel(panel.Position,size,vp):panel.Position;
                     panel.Position=clamped;
                     panelSavedPos=clamped;
@@ -447,7 +449,7 @@ public static partial class Bridge {
                 }
             }else if(ev is InputEventMouseMotion && panelDragging){
                 Vector2 vp=panel.GetViewportRect().Size;
-                Vector2 size=EffectiveSize(panel);
+                Vector2 size=FitContent(panel);
                 if(!Input.IsMouseButtonPressed(MouseButton.Left)){
                     panelDragging=false;
                     Vector2 clamped=vp.X>0f&&vp.Y>0f?ClampPanel(panel.Position,size,vp):panel.Position;
