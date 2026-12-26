@@ -1,0 +1,148 @@
+using System;
+using Godot;
+using HarmonyLib;
+using MegaCrit.Sts2.Core.Combat;
+using SpireAdvisor.Advisor;
+using SpireAdvisor.Decisions;
+using SpireAdvisor.Ui;
+using X=XiaoSpireHint;
+
+namespace AdvisorLink;
+
+public static partial class Bridge {
+    // The advisor's existing toggle is the sole source of truth for the run.
+    static AdvisorLoop activeLoop;
+    static readonly AccessTools.FieldRef<AdvisorLoop,SettingsPanel> Preferences=AccessTools.FieldRefAccess<AdvisorLoop,SettingsPanel>("_settings");
+    static readonly AccessTools.FieldRef<SettingsPanel,Action<bool>> ApplyAuto=AccessTools.FieldRefAccess<SettingsPanel,Action<bool>>("_setAutoplayEnabled");
+    static readonly AccessTools.FieldRef<AdvisorLoop,bool> Switching=AccessTools.FieldRefAccess<AdvisorLoop,bool>("_modelSwitching");
+    static readonly AccessTools.FieldRef<AdvisorLoop,bool> Mismatch=AccessTools.FieldRefAccess<AdvisorLoop,bool>("_autoPlayMismatchPaused");
+    static readonly Action InkKeys=AccessTools.Method(typeof(X.Entry),"Keys").CreateDelegate<Action>();
+    static readonly Func<Node,Action,int,Button> InkButton=AccessTools.Method(typeof(X.Overlay),"MakeButton").CreateDelegate<Func<Node,Action,int,Button>>();
+    static SettingsPanel OptionsPanel=>activeLoop==null?null:Preferences(activeLoop);
+    static bool AutoOn=>activeLoop!=null && AutoOf(activeLoop).Enabled;
+    static bool AutoPaused=>OptionsPanel?.Visible==true || (AutoOn&&(Switching(activeLoop)||Mismatch(activeLoop)));
+    static CombatState linkedFight,advisorFight;
+    static bool lastAuto,startingPilot,skipInk;
+    static Button towerButton;
+    static int LinkPace()=>(int)X.Settings.Pace;
+    static void SetLinkPace(int index){
+        if(index is <0 or >3 || index==LinkPace() || Coop() || !InkEnabled)return;
+        X.Settings.Pace=(X.Pace)index;
+        X.Settings.Save();
+    }
+    static void SetLinkMode(bool sl){
+        if(InkEnabled!=sl)X.Settings.ToggleHint();
+    }
+    static void StopAuto(){
+        if(!AutoOn)return;
+        var options=OptionsPanel;
+        ApplyAuto(options)(false);
+        options.RefreshFromConfig();
+        SyncEnabled();
+    }
+    static bool PilotClick(){
+        if(!Solo())return false;
+        if(startingPilot||!AutoOn)return true;
+        StopAuto();
+        return false;
+    }
+    static void SyncEnabled(){
+        if(AutoOn&&Coop()){StopAuto();return;}
+        bool enabled=AutoOn;
+        if(enabled==lastAuto)return;
+        lastAuto=enabled;
+        linkedFight=advisorFight=null;
+        if(!enabled){
+            if(X.Pilot.On)X.Pilot.Set(false);
+            if(Read<object>("_taskPick")!=null){
+                Put("_taskPick",null);
+                Invalidate(false);
+            }
+            until=0;
+        }
+        Console.WriteLine("[AdvisorLink] Auto-play "+(enabled?"on":"off")+" / "+(InkEnabled?"SL":"NoSL"));
+    }
+    static void OnRunKeys(AdvisorLoop __instance){
+        activeLoop=__instance;
+        SyncEnabled();
+    }
+    static void EndLoop(AdvisorLoop __instance){
+        if(activeLoop!=__instance)return;
+        if(linkedFight!=null && X.Pilot.On)X.Pilot.Set(false);
+        activeLoop=null;
+        linkedFight=advisorFight=null;
+        lastAuto=false;
+    }
+    static void EndLinkedFight(){
+        if(linkedFight!=null && X.Pilot.On)X.Pilot.Set(false);
+        linkedFight=advisorFight=null;
+    }
+    static void LetAdvisorPlay(string reason){
+        if(board==null || !AutoOn || advisorFight==board)return;
+        advisorFight=board;
+        linkedFight=null;
+        if(X.Pilot.On)X.Pilot.Set(false);
+        claimed=false;
+        until=0;
+        X.Overlay.Hide();
+        refreshAdvisor=true;
+        Console.WriteLine("[AdvisorLink] Auto-play / SpireAdvisor for this fight: "+reason);
+    }
+    // A native rejection or no-win result must not be overridden on the next
+    // frame. A new fight or an explicit mode change can enable the pilot again.
+    static bool BeginPilotFrame(){
+        SyncEnabled();
+        if(board!=linkedFight && board!=advisorFight)EndLinkedFight();
+        if(board==null||!AutoOn||!InkEnabled)EndLinkedFight();
+        if(AutoPaused)return false;
+        if(board==null||!AutoOn||!InkEnabled||!Solo())return true;
+        if(advisorFight==board)return false;
+        if(!X.Core.Loaded){LetAdvisorPlay("core unavailable");return false;}
+        if(linkedFight==null){
+            linkedFight=board;
+            if(!X.Pilot.On){
+                startingPilot=true;
+                try{X.Entry.TogglePilot();}finally{startingPilot=false;}
+            }
+            if(!X.Pilot.On){LetAdvisorPlay("pilot unavailable");return false;}
+            Console.WriteLine("[AdvisorLink] Auto-play / Ink Spark engaged");
+        }
+        return true;
+    }
+    static void FinishPilotFrame(bool blocked){
+        if(linkedFight==null || !AutoOn || board!=linkedFight)return;
+        var answer=Read<X.Answer>("_answer");
+        if(!X.Pilot.On || answer?.NoWin==true)LetAdvisorPlay("pilot stopped");
+        else if(blocked)LetAdvisorPlay("unsafe action");
+        else if(answer?.Err is string err && err!="wait" && err!="busy")LetAdvisorPlay(err);
+    }
+    static void PauseInkFrame(){
+        // Keep the native mode and cancel hotkeys live. Do not resolve any
+        // pending card picker while the player is editing settings.
+        X.Settings.Poll();
+        Put("_focused",DisplayServer.WindowIsFocused());
+        InkKeys();
+        X.Turbo.Set(false);
+        if(wiredPanel!=null&&GodotObject.IsInstanceValid(wiredPanel)){
+            X.Overlay.Hide();
+            if(board!=null && advisorFight==board && !AutoPaused){
+                X.Overlay.Panel(false,Labels.Chinese?"本场由顾问接手":"Advisor active this fight",X.Settings.PanelShown,false);
+            }else wiredPanel.Visible=false;
+        }
+        until=0;
+    }
+    static void ShowTowerControls(Button pilot,Button mode,bool coop){
+        if(towerButton==null||!GodotObject.IsInstanceValid(towerButton)||towerButton.GetParent()!=mode.GetParent()){
+            var box=mode.GetParent();
+            towerButton=InkButton(box,()=>OptionsPanel?.Toggle(),15);
+            towerButton.Name="AdvisorLinkSettings";
+            box.MoveChild(towerButton,mode.GetIndex()+1);
+            pilot.Name="AdvisorLinkStopAuto";
+        }
+        bool linked=AutoOn&&!coop;
+        pilot.Visible=!coop&&(InkEnabled||linked);
+        if(linked)pilot.Text=Labels.Chinese?"停止自动爬塔":"Stop auto-play";
+        towerButton.Text=Labels.Chinese?"爬塔设置":"Auto-play settings";
+        towerButton.Visible=OptionsPanel!=null;
+    }
+}

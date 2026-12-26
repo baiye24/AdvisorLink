@@ -72,7 +72,7 @@ public static partial class Bridge {
         Hook(typeof(X.Settings),"Opts",post:nameof(BeamOptions));
         Hook(typeof(X.Pilot),"Set",nameof(AllowPilot));
         Hook(typeof(X.Pilot),"Act",nameof(AllowAct));
-        Hook(e,"TogglePilot",nameof(Solo));
+        Hook(e,"TogglePilot",nameof(PilotClick));
         Hook(e,"Frame",nameof(BeforeInk),nameof(AfterInk));
         Hook(e,"Collect",nameof(BeforeCollect),nameof(AfterCollect));
         Hook(typeof(X.Reader),"CombatInfo",post:nameof(Project));
@@ -99,7 +99,12 @@ public static partial class Bridge {
     }
     static void AllowPilot(ref bool __0){if(__0&&(!InkEnabled||!Solo()))__0=false;}
     static bool AllowAct(X.Answer __0,Player __1,CombatState __2,ref string __result){
-        if(InkEnabled&&Solo()&&LocalContext.IsMe(__1)&&!IsUnsafeGambit(__0,__1,__2))return true;__result="manual";return false;
+        if(InkEnabled&&Solo()&&LocalContext.IsMe(__1)){
+            if(!IsUnsafeGambit(__0,__1,__2))return true;
+            // At maximum pace the native frame clears the answer immediately.
+            if(linkedFight==__2)LetAdvisorPlay("unsafe action");
+        }
+        __result="manual";return false;
     }
     static void Project(RunState __0,Player __1,ref X.JObj __result){
         if(__0.Players.Count<2 || __result==null)return;
@@ -122,6 +127,7 @@ public static partial class Bridge {
         until=0;
     }
     static bool BeforeInk(){
+        skipInk=false;
         CheckMode();
         claimed=false;
         var r=X.Reader.Run();var p=X.Reader.Me(r);var c=X.Reader.Combat();
@@ -148,6 +154,11 @@ public static partial class Bridge {
         if(changed)lastRequest=default;
         if(changed || key!=position){Invalidate(changed);board=c;self=p;position=key;choice=null;}
         if(discard && Job?.IsCompleted==true)BeforeCollect();
+        if(!BeginPilotFrame()){
+            skipInk=true;
+            PauseInkFrame();
+            return false;
+        }
         if(coop && c==null && X.Reader.Combat()!=null){
             X.Overlay.Build();
             X.Overlay.Hide(); X.Overlay.Panel(false,null,false,false); return false;
@@ -155,8 +166,10 @@ public static partial class Bridge {
         return true;
     }
     static void AfterInk(){
-        if(!InkEnabled){until=0;return;}
+        if(skipInk || !InkEnabled){until=0;return;}
         var blocked=IsUnsafeGambit(Read<X.Answer>("_answer"),self,board);
+        FinishPilotFrame(blocked);
+        if(board!=null&&board==advisorFight){until=0;return;}
         var running=Job!=null && !discard && (X.Settings.Hint||X.Pilot.On);
         until=!blocked && board!=null && (claimed||running||X.Pilot.On)?Clock.TickCount64+500:0;
     }
@@ -334,6 +347,7 @@ public static partial class Bridge {
                 modeButton.TooltipText="点击或按 F1 切换打法。SL 优先使用 Ink Spark，NoSL 只用 SpireAdvisor。不会自动读档。";
             }
         }
+        if(____hintBtn!=null)ShowTowerControls(____pilotBtn,____hintBtn,coop);
         if(____setBtn!=null)____setBtn.Visible=InkEnabled;
         if(!InkEnabled){
             if(____setBox!=null)____setBox.Visible=false;

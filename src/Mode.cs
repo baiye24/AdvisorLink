@@ -21,6 +21,7 @@ public static partial class Bridge {
         previousMode=enabled;
         if(!enabled && X.Pilot.On)X.Pilot.Set(false);
         if(initial)return;
+        EndLinkedFight();
         refreshAdvisor=true;
         pending=null;
         claimed=false;

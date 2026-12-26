@@ -17,8 +17,8 @@ using SpireHost.Driver;
 using X=XiaoSpireHint;
 [assembly: AssemblyTitle("AdvisorLink")]
 [assembly: AssemblyCompany("baiye24")]
-[assembly: AssemblyVersion("1.2.5.0")]
-[assembly: AssemblyFileVersion("1.2.5.0")]
+[assembly: AssemblyVersion("1.2.6.0")]
+[assembly: AssemblyFileVersion("1.2.6.0")]
 namespace AdvisorLink;
 
 [ModInitializer("Init")]
@@ -32,7 +32,7 @@ public static partial class Bridge {
         if(h!=null)return;
         try {
             Install();
-            Godot.GD.Print("[AdvisorLink] Ready / v1.2.5 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.6 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
         } catch(Exception ex) {
             h?.UnpatchAll(Id); h=null;
             Godot.GD.PrintErr("[AdvisorLink] Integration disabled: "+ex);
@@ -70,10 +70,13 @@ public static partial class Bridge {
         Hook(typeof(AdvisorLoop),"MarkOnGameUi",nameof(MayMark));
         Hook(typeof(AdvisorClient),"Post",nameof(SaveFrame));
         Hook(typeof(AdvisorClient),"TakeReply",post:nameof(Review));
+        Hook(typeof(AdvisorLoop),"Keys",post:nameof(OnRunKeys));
+        Hook(typeof(AdvisorLoop),"Dispose",nameof(EndLoop));
         SetupInk();
+        SetupMousePanel();
     }
     static bool Coop()=>RunManager.Instance?.DebugOnlyGetState()?.Players.Count>1;
-    static bool MayAssist()=>!Coop()&&!Owns();
+    static bool MayAssist()=>!Coop()&&!Owns()&&!refreshAdvisor&&!AutoPaused;
     static bool MayTick(AutoPlay __instance){
         if(MayAssist())return true;
         __instance.ResetPending();return false;
@@ -141,7 +144,7 @@ public static partial class Bridge {
                 paused=true;restore=hud.Visible;Asked(loop)=null;
                 MarksOf(loop).Clear(); Marked(loop)=-1;
             }
-            hud.SetVisible(false);return true;
+            hud.SetVisible(restore&&!X.Settings.PanelShown);return true;
         }
         if(paused){paused=false;hud.SetVisible(restore);loop.RequestImmediateScan();Hash(loop)=0;}
         return false;
