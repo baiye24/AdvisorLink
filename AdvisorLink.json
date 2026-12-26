@@ -1,7 +1,7 @@
 {
  "id":"AdvisorLink","name":"AdvisorLink · 双求解器联动","author":"baiye24",
- "version":"1.2.3","min_game_version":"0.115.0","has_dll":true,"has_pck":false,
- "description":"需单独安装 SpireAdvisor 1.9.0、Ink Spark 0.1.46 和模型权重。F1 或点击战斗面板切换 SL（战斗优先 Ink Spark）和 NoSL（只用 SpireAdvisor）。面板随内容自动缩放。切换模式时相同局面沿用原建议，不会自动读档。联机只提示本人。搜索宽度自动切换，普通及精英 512，Boss 2048，最终 Boss 4096。F2 面板，F3 停止搜索，F11 顾问设置。",
+ "version":"1.2.5","min_game_version":"0.115.0","has_dll":true,"has_pck":false,
+ "description":"需单独安装 SpireAdvisor 1.9.0、Ink Spark 0.1.46 和模型权重。F1 或点击战斗面板切换 SL（战斗优先 Ink Spark）和 NoSL（只用 SpireAdvisor）。SL 模式下，先古与问号事件使用内置预测，无需额外预测 Mod。面板随内容自动缩放。切换模式时相同局面沿用原建议，不会自动读档。联机只提示本人。搜索宽度自动切换，普通及精英 512，Boss 2048，最终 Boss 4096。F2 面板，F3 停止搜索，F11 顾问设置。",
  "dependencies":[{"id":"SpireAdvisor","min_version":"1.9.0"},{"id":"XiaoSpireHint","min_version":"0.1.46"}],
  "affects_gameplay":false
 }

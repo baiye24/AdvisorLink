@@ -17,8 +17,8 @@ using SpireHost.Driver;
 using X=XiaoSpireHint;
 [assembly: AssemblyTitle("AdvisorLink")]
 [assembly: AssemblyCompany("baiye24")]
-[assembly: AssemblyVersion("1.2.3.0")]
-[assembly: AssemblyFileVersion("1.2.3.0")]
+[assembly: AssemblyVersion("1.2.5.0")]
+[assembly: AssemblyFileVersion("1.2.5.0")]
 namespace AdvisorLink;
 
 [ModInitializer("Init")]
@@ -32,7 +32,7 @@ public static partial class Bridge {
         if(h!=null)return;
         try {
             Install();
-            Godot.GD.Print("[AdvisorLink] Ready / v1.2.3 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.5 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
         } catch(Exception ex) {
             h?.UnpatchAll(Id); h=null;
             Godot.GD.PrintErr("[AdvisorLink] Integration disabled: "+ex);
@@ -58,7 +58,7 @@ public static partial class Bridge {
         Hook(typeof(Decision),"Reset",nameof(Acting));
         Hook(typeof(Decision),"Seal",nameof(Normalize));
         Hook(typeof(SelectionCapture),"Top",post:nameof(Prompt));
-        Hook(typeof(FrameSource),"Encode",nameof(View));
+        Hook(typeof(FrameSource),"Encode",nameof(View),post:nameof(RememberEvent));
         Hook(typeof(RunContext),"SeatScreen",nameof(NoScreen));
         Hook(typeof(RunContext),"SeatStatusBits",nameof(NoStatus));
         Hook(typeof(AdvisorLoop),"CurrentRunCharacterId",trans:nameof(Adjust));

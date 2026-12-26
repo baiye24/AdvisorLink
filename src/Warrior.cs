@@ -12,7 +12,7 @@ public static partial class Bridge {
     static VocabSet vocabulary;
     static Request pending;
     static bool warned;
-    static void SaveFrame(Request __0){pending=InkEnabled?__0:null;}
+    static void SaveFrame(Request __0){ForecastEvent(__0);pending=InkEnabled?__0:null;}
     static void Review(long __0,JsonObject __result){
         if(!InkEnabled||__result==null||pending==null||pending.Serial!=__0)return;
         var r=pending;pending=null;
