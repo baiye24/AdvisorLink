@@ -21,6 +21,7 @@ using MegaCrit.Sts2.Core.MonsterMoves.Intents;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Screens.CardSelection;
 using MegaCrit.Sts2.Core.Runs;
+using SpireAdvisor.Decisions;
 using X=XiaoSpireHint;
 using Clock=System.Environment;
 namespace AdvisorLink;
@@ -341,7 +342,32 @@ public static partial class Bridge {
         if(__runOriginal && (____frame?.Visible==true || (GodotObject.IsInstanceValid(____cardFrame) && ____cardFrame.Visible)))claimed=true;
     }
     static void Picked(int[] __1,List<Godot.Panel> ____pickFrames){if(__1?.Length>0 && !discard && ____pickFrames.Any(x=>GodotObject.IsInstanceValid(x)&&x.Visible))claimed=true;}
-    static void Panel(bool __2,Button ____hintBtn,Button ____pilotBtn,Button ____paceBtn,Label ____title,Button ____beamBtn,PanelContainer ____panel,PanelContainer ____growPanel,Button ____setBtn,VBoxContainer ____setBox,Label ____status,Button ____cancelBtn){
+    // canCancel is Ink's live long-search flag. A normal move or a card
+    // selection alone says nothing about whether the whole fight is winnable.
+    static bool OfferWinningLine(bool canCancel){
+        if(!canCancel || !InkEnabled || discard || board==null || !X.Core.ProgressKnown || !X.Core.ProgressWon ||
+           Job is not { IsCompleted:false } || Read<string>("_taskVer")==null || Read<bool>("_nowinNow") ||
+           X.Picker.Pending!=null || (X.Pilot.On && Read<bool>("_pilotScreen")))return false;
+        var run=X.Reader.Run();
+        if(run?.CurrentActIndex!=2 || run.Acts.Count<=2 ||
+           board.Encounter?.RoomType!=MegaCrit.Sts2.Core.Rooms.RoomType.Boss)return false;
+        var act=run.Acts[2];
+        return act.HasSecondBoss && act.SecondBossEncounter?.Id.Entry is { Length:>0 } second &&
+               board.Encounter.Id.Entry==second &&
+               Read<WeakReference<CombatState>>("_taskFight")?.TryGetTarget(out var fight)==true && fight==board;
+    }
+    static (string Status,string Action) WinningLineText(bool pilot,bool coop,bool zh,int seconds,int loss){
+        if(zh){
+            var line=coop?"本机推演找到可赢路线":"已找到通关路线";
+            var ask=pilot?"要直接开始吗？":"现在查看建议吗？";
+            return ($"{line}，预计掉 {loss} 血。\n{ask}\n已搜索 {seconds} 秒，不操作将继续搜索。",
+                pilot?"直接开打 [F3]":"查看当前建议 [F3]");
+        }
+        var found=coop?"Winning line in local simulation":"Winning line found";
+        return ($"{found} (est. {loss} HP lost).\n{(pilot?"Start now?":"See advice now?")}\nSearching for {seconds}s. Wait to keep searching.",
+            pilot?"Play now [F3]":"Show advice [F3]");
+    }
+    static void Panel(bool __0,bool __2,bool __3,Button ____hintBtn,Button ____pilotBtn,Button ____paceBtn,Label ____title,Button ____beamBtn,PanelContainer ____panel,PanelContainer ____growPanel,Button ____setBtn,VBoxContainer ____setBox,Label ____status,Button ____cancelBtn){
         if(!__2 || ____pilotBtn==null || ____paceBtn==null)return;
         bool coop=Coop();
         ____pilotBtn.Visible=____paceBtn.Visible=InkEnabled && !coop;
@@ -364,6 +390,13 @@ public static partial class Bridge {
         if(InkEnabled && ____beamBtn!=null && X.Settings.Open){
             ____beamBtn.Text=X.S.T("beam")+currentBeam+" · Auto";
             ____beamBtn.Disabled=true;
+        }
+        // Ink restores both strings on every frame. Keep its button callback,
+        // F3 shortcut and uninterrupted search when the player does nothing.
+        if(____status!=null && ____cancelBtn!=null && OfferWinningLine(__3)){
+            int seconds=(int)(DateTime.Now-Read<DateTime>("_taskStart")).TotalSeconds;
+            int loss=Math.Max(0,Read<int>("_taskHp")-X.Core.ProgressHpEnd);
+            (____status.Text,____cancelBtn.Text)=WinningLineText(__0&&!coop,coop,Labels.Chinese,seconds,loss);
         }
         WirePanel(____panel,____title,____growPanel);
         ApplyPanelLayout(____panel,____growPanel);
