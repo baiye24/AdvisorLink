@@ -2,6 +2,9 @@ using System;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Entities.Multiplayer;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Runs;
 using SpireAdvisor.Advisor;
 using SpireAdvisor.Decisions;
 using SpireAdvisor.Ui;
@@ -54,10 +57,7 @@ public static partial class Bridge {
         linkedFight=advisorFight=null;
         if(!enabled){
             if(X.Pilot.On)X.Pilot.Set(false);
-            if(Read<object>("_taskPick")!=null){
-                Put("_taskPick",null);
-                Invalidate(false);
-            }
+            ReleaseInkPick();
             until=0;
         }
         Console.WriteLine("[AdvisorLink] Auto-play "+(enabled?"on":"off")+" / "+(InkEnabled?"SL":"NoSL"));
@@ -68,13 +68,15 @@ public static partial class Bridge {
     }
     static void EndLoop(AdvisorLoop __instance){
         if(activeLoop!=__instance)return;
-        if(linkedFight!=null && X.Pilot.On)X.Pilot.Set(false);
+        EndLinkedFight();
         activeLoop=null;
-        linkedFight=advisorFight=null;
         lastAuto=false;
     }
     static void EndLinkedFight(){
-        if(linkedFight!=null && X.Pilot.On)X.Pilot.Set(false);
+        if(linkedFight!=null){
+            if(X.Pilot.On)X.Pilot.Set(false);
+            ReleaseInkPick();
+        }
         linkedFight=advisorFight=null;
     }
     static void LetAdvisorPlay(string reason){
@@ -82,12 +84,30 @@ public static partial class Bridge {
         advisorFight=board;
         linkedFight=null;
         if(X.Pilot.On)X.Pilot.Set(false);
+        ReleaseInkPick();
         claimed=false;
         until=0;
         X.Overlay.Hide();
         refreshAdvisor=true;
         Console.WriteLine("[AdvisorLink] Auto-play / SpireAdvisor for this fight: "+reason);
     }
+    // The fallback skips Entry.Frame, so its normal Picker.Tidy(false) may
+    // never run. Detach the worker before releasing an already hidden choice.
+    static void ReleaseInkPick(){
+        if(Read<object>("_taskPick")!=null){
+            Put("_taskPick",null);
+            Invalidate(false);
+        }
+        if(X.Picker.Pending!=null && !X.Pilot.On && Solo())X.Picker.Tidy(false);
+    }
+    // Toolbox and Knowledge Demon can pause SetupPlayerTurn before the first
+    // draw. Only the local player's phase tells us when that setup is done.
+    static bool Opening(Player player)=>player?.PlayerCombatState is {
+        TurnNumber: <=1, Phase: PlayerTurnPhase.None or PlayerTurnPhase.Start or PlayerTurnPhase.AutoPrePlay
+    };
+    // A manually enabled pilot may still be on from the preceding fight.
+    // Keep these choices on the visible game UI even before our first frame.
+    static bool AllowInkSelector()=>Solo() && !Opening(X.Reader.Me(X.Reader.Run()));
     // A native rejection or no-win result must not be overridden on the next
     // frame. A new fight or an explicit mode change can enable the pilot again.
     static bool BeginPilotFrame(){
@@ -99,13 +119,19 @@ public static partial class Bridge {
         if(advisorFight==board)return false;
         if(!X.Core.Loaded){LetAdvisorPlay("core unavailable");return false;}
         if(linkedFight==null){
+            // Let the advisor handle visible pre-draw choices; never wait for
+            // a non-empty hand (some legitimate effects leave it empty).
+            if(self.PlayerCombatState.TurnNumber<=1 &&
+               (self.PlayerCombatState.Phase!=PlayerTurnPhase.Play ||
+                RunManager.Instance.ActionQueueSynchronizer?.CombatState!=ActionSynchronizerCombatState.PlayPhase))
+                return false;
             linkedFight=board;
             if(!X.Pilot.On){
                 startingPilot=true;
                 try{X.Entry.TogglePilot();}finally{startingPilot=false;}
             }
             if(!X.Pilot.On){LetAdvisorPlay("pilot unavailable");return false;}
-            Console.WriteLine("[AdvisorLink] Auto-play / Ink Spark engaged");
+            GD.Print($"[AdvisorLink] Auto-play / Ink Spark engaged / turn={self.PlayerCombatState.TurnNumber} phase={self.PlayerCombatState.Phase} hand={self.PlayerCombatState.Hand.Cards.Count}");
         }
         return true;
     }
@@ -125,8 +151,11 @@ public static partial class Bridge {
         X.Turbo.Set(false);
         if(wiredPanel!=null&&GodotObject.IsInstanceValid(wiredPanel)){
             X.Overlay.Hide();
-            if(board!=null && advisorFight==board && !AutoPaused){
-                X.Overlay.Panel(false,Labels.Chinese?"本场由顾问接手":"Advisor active this fight",X.Settings.PanelShown,false);
+            if(board!=null && !AutoPaused && (advisorFight==board || AutoOn)){
+                var status=advisorFight==board
+                    ? (Labels.Chinese?"本场由顾问接手":"Advisor active this fight")
+                    : (Labels.Chinese?"等待开局结算":"Waiting for turn setup");
+                X.Overlay.Panel(false,status,X.Settings.PanelShown,false);
             }else wiredPanel.Visible=false;
         }
         until=0;

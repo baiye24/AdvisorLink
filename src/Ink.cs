@@ -72,6 +72,7 @@ public static partial class Bridge {
         Hook(typeof(X.Settings),"Opts",post:nameof(BeamOptions));
         Hook(typeof(X.Pilot),"Set",nameof(AllowPilot));
         Hook(typeof(X.Pilot),"Act",nameof(AllowAct));
+        Hook(e.Assembly.GetType("XiaoSpireHint.SelectorCompat",true),"Push",nameof(AllowInkSelector));
         Hook(e,"TogglePilot",nameof(PilotClick));
         Hook(e,"Frame",nameof(BeforeInk),nameof(AfterInk));
         Hook(e,"Collect",nameof(BeforeCollect),nameof(AfterCollect));
@@ -185,6 +186,11 @@ public static partial class Bridge {
         }
     }
     static void Choice(ref X.HintScreen __result){
+        // The game ignores clicks during the first 350 ms. Ink marks its
+        // single attempt complete even if SelectHolder silently rejects it.
+        if(X.Pilot.On && __result?.Screen is NChooseACardSelectionScreen screen &&
+           ReadField(screen,"_openedTicks") is ulong opened &&
+           (opened==0 || Time.GetTicksMsec()<=opened+350))__result=null;
         if(Coop()){
             if(__result!=null && (self==null || __result.Options.Any(card=>card.Owner!=null && card.Owner!=self)))__result=null;
             var hs=__result;
