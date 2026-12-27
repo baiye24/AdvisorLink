@@ -14,7 +14,7 @@
 
 ![AdvisorLink](banner.png)
 
-# AdvisorLink 1.2.7 独立联动版
+# AdvisorLink 1.2.8 独立联动版
 
 适用于 Windows 版《杀戮尖塔 2》v0.115.0。需要分别安装以下两个原作和模型权重。玩家请下载 Release 中的安装包，源码压缩包不含 DLL。
 
@@ -25,15 +25,25 @@
 可以复制下面整段文字，发给能操作你电脑的 AI 助手。
 
 ```text
-请帮我在 Windows 上安装或升级《杀戮尖塔 2》的 AdvisorLink v1.2.7。
+请帮我在 Windows 上安装或升级《杀戮尖塔 2》的 AdvisorLink v1.2.8。
 先阅读 https://github.com/baiye24/AdvisorLink 的安装说明，检查游戏目录、已装版本和模型。游戏运行中请等我退出，保留存档、设置和权重。
-1. 已订阅 AdvisorLink 就让 Steam 更新。手动安装请从 GitHub v1.2.7 Release 下载 AdvisorLink-1.2.7.zip，备份旧版到 mods 外，只保留一份联动。
+1. 已订阅 AdvisorLink 就让 Steam 更新。手动安装请从 GitHub v1.2.8 Release 下载 AdvisorLink-1.2.8.zip，备份旧版到 mods 外，只保留一份联动。
 2. 检查 SpireAdvisor v1.9.0，缺少时从 https://github.com/YuuLuo/spire-advisor/releases/tag/v1.9.0 安装压缩包内的 mod/SpireAdvisor。
 3. 检查 Ink Spark's Fight Helper 0.1.46，缺少时引导我订阅 https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666 。
 4. 从 https://github.com/YuuLuo/spirenet/releases 补齐六角色权重，将 .pt 文件直接放入 %LOCALAPPDATA%\SpireAdvisor\models。
 事件预测已内置，无需安装 Event Outcome Preview 或 RandomForeseer。
-完成后列出安装路径和待办，说明如何启用三个 Mod、点击顾问齿轮设置自动匹配模型、用鼠标切换 SL / NoSL 和启停单人自动爬塔，以及如何在日志中确认 [AdvisorLink] Ready / v1.2.7。
+完成后列出安装路径和待办，说明如何启用三个 Mod、点击顾问齿轮设置自动匹配模型、用鼠标切换 SL / NoSL 和启停单人自动爬塔，以及如何在日志中确认 [AdvisorLink] Ready / v1.2.8。
 ```
+
+## v1.2.8 更新日志
+
+**第三幕第二个首领战，找到能赢的路线后可以直接开打。** SL 搜索超过 3 秒且 Ink Spark 已找到能赢的路线时，战斗面板会显示预计掉血。按 **F2** 可打开面板。
+
+- **单人接管中**，点击「直接开打」或按 **F3** 就会提前结束搜索，采用当前结果。不操作就继续搜索，算完照常出牌，无需确认。
+- **手动或联机时**，点击「查看当前建议」或按 **F3** 仅显示建议。联机推演只代表本机视角，队友的行动可能改变结果。
+- 其他战斗、NoSL 和事件预测保持原样。已有匹配的依赖和模型时，只需更新 AdvisorLink。
+
+已用游戏和前置模组的程序集模拟核对提示条件，尚未在实际的第三幕双首领战中验证。
 
 ## v1.2.7 更新日志
 
@@ -114,10 +124,10 @@
 
 ## 从旧版升级
 
-退出游戏后，只需将 AdvisorLink 更新到 v1.2.7。已有依赖版本匹配时，保留原作、配置和模型即可。
+退出游戏后，只需将 AdvisorLink 更新到 v1.2.8。已有依赖版本匹配时，保留原作、配置和模型即可。
 
 - **Steam 订阅用户**保留[原订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3861726807)，等 Steam 下载完成后再启动，无需另装 ZIP。
-- **手动安装用户**将旧的 `mods\AdvisorLink` 移到 `mods` 外备份，解压 [AdvisorLink-1.2.7.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.7/AdvisorLink-1.2.7.zip)，把新的 `AdvisorLink` 文件夹放进 `mods`。
+- **手动安装用户**将旧的 `mods\AdvisorLink` 移到 `mods` 外备份，解压 [AdvisorLink-1.2.8.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.8/AdvisorLink-1.2.8.zip)，把新的 `AdvisorLink` 文件夹放进 `mods`。
 - **从手动改用工坊**时先把本地旧联动移出 `mods`，再订阅。请勿同时加载两份联动。
 
 ## 安装
@@ -128,9 +138,9 @@
 2. 从 [SpireAdvisor v1.9.0 正式发布页](https://github.com/YuuLuo/spire-advisor/releases/tag/v1.9.0) 下载 SpireAdvisor-v1.9.0-STS2-v0.115.0.zip。把压缩包内 mod 目录下的 SpireAdvisor 整个文件夹复制到游戏 mods 目录。不要同时启用工坊旧版。
 3. 在 [Steam 工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666) 订阅 Ink Spark's Fight Helper，适配版本为 0.1.46。已有相同版本的本地原版时只启用一份。
 4. 从 [SpireNet Releases](https://github.com/YuuLuo/spirenet/releases) 下载适配的六角色权重。将解压后的 .pt 文件直接放入 `%LOCALAPPDATA%\SpireAdvisor\models`。已安装同一套权重可直接复用。原版 SpireAdvisor 首次运行可能需要联网准备 Python 环境。
-5. 在 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3861726807) 订阅 AdvisorLink，或下载 [AdvisorLink-1.2.7.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.7/AdvisorLink-1.2.7.zip) 手动安装，二选一。手动安装后确认游戏目录下有 `mods\AdvisorLink\AdvisorLink.dll` 和 `mods\AdvisorLink\AdvisorLink.json`。GitHub 的 Source code 压缩包不含 DLL。
+5. 在 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3861726807) 订阅 AdvisorLink，或下载 [AdvisorLink-1.2.8.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.8/AdvisorLink-1.2.8.zip) 手动安装，二选一。手动安装后确认游戏目录下有 `mods\AdvisorLink\AdvisorLink.dll` 和 `mods\AdvisorLink\AdvisorLink.json`。GitHub 的 Source code 压缩包不含 DLL。
 6. 在游戏模组列表启用 SpireAdvisor、XiaoSpireHint 和 AdvisorLink，联动放在两个原作之后。点击顾问齿轮或按 F11，选择「自动按角色匹配」。
-7. 按 Win + R 打开 `%APPDATA%\SlayTheSpire2\logs`，在 `godot.log` 中查找版本号。出现 `[AdvisorLink] Ready / v1.2.7` 表示联动初始化成功。如果出现 `Integration disabled`，请核对原作版本与文件。
+7. 按 Win + R 打开 `%APPDATA%\SlayTheSpire2\logs`，在 `godot.log` 中查找版本号。出现 `[AdvisorLink] Ready / v1.2.8` 表示联动初始化成功。如果出现 `Integration disabled`，请核对原作版本与文件。
 8. 想使用事件预测时，请在进入事件前切到 SL。顾问仍在原位置显示建议，无需单独开启预览窗口。
 
 ## 快捷键
@@ -165,7 +175,7 @@ F6 至 F11 以你的顾问键位设置为准。切换 SL / NoSL 会保留自动�
 
 ## 历史评测 · A10 六角色 600 局
 
-以下数据来自此前的固定宽度评测和 v1.2.0 定向重测。这些数据不代表 v1.2.7 的新评测结果。
+以下数据来自此前的固定宽度评测和 v1.2.0 定向重测。这些数据不代表 v1.2.8 的新评测结果。
 
 在《杀戮尖塔 2》v0.115.0 上对六角色各 100 局（共 600 局）同种子严格配对测试：
 
@@ -204,10 +214,12 @@ InkDir 指向含 XiaoSpireHint.dll 的文件夹。本地安装在游戏 mods/Xia
 
 ## English
 
+**v1.2.8 adds a prompt for the second boss in Act 3.** When an SL search lasts over three seconds and Ink Spark finds a winning line, the combat panel shows the estimated HP loss. During solo takeover, click **Play now** or press **F3** to use the current result. Ignore the prompt to keep searching. Manual play and co-op only show advice.
+
 **v1.2.7 fixes a first-turn stall.** When an effect such as Toolbox requires a choice before the opening draw, solo SL Auto-Play lets SpireAdvisor handle the visible choice. Ink Spark takes over once you can play cards. If your dependencies already match, update AdvisorLink only.
 
 Click the gear on the advisor panel. Under **Auto-Play & Strategy**, choose **SL · Ink Spark** or **NoSL · Advisor**, enable **Auto-Play**, then close settings. In solo SL, Ink Spark takes over combat at the selected pace and SpireAdvisor handles the rest. In solo NoSL, SpireAdvisor handles all decisions. Open settings to pause or turn off Auto-Play to stop combat takeover. F1, F10 and F11 still switch the mode, toggle Auto-Play and open settings, respectively. Co-op is advice only.
 
 In SL mode, AdvisorLink uses a copy of the current random state to forecast rewards for supported Ancient and question-mark event choices. SpireAdvisor evaluates the options and shows its recommendations in the usual list with the usual percentage labels and highlighting. NoSL uses the original event advice. No extra prediction mod is required. The Crystal Sphere minigame is outside the scope of this release. Co-op advice is local only and never casts a vote.
 
-AdvisorLink v1.2.7 for Windows (STS2 v0.115.0) requires SpireAdvisor v1.9.0, Ink Spark's Fight Helper v0.1.46 and SpireNet weights. Install AdvisorLink through the Workshop or extract `AdvisorLink-1.2.7.zip` into the game's `mods` folder. Keep only one copy. Fresh installs start in SL with Ink's default settings. Upgrades keep your previous hint setting. F2 toggles the combat panel, F3 stops the current long search, F8 toggles the advisor and F11 opens its settings. Neither mode reloads saves.
+AdvisorLink v1.2.8 for Windows (STS2 v0.115.0) requires SpireAdvisor v1.9.0, Ink Spark's Fight Helper v0.1.46 and SpireNet weights. Install AdvisorLink through the Workshop or extract `AdvisorLink-1.2.8.zip` into the game's `mods` folder. Keep only one copy. Fresh installs start in SL with Ink's default settings. Upgrades keep your previous hint setting. F2 toggles the combat panel, F3 stops the current long search, F8 toggles the advisor and F11 opens its settings. Neither mode reloads saves.
