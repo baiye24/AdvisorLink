@@ -11,7 +11,9 @@
 
 ## 手机安装
 
-把三个 ZIP 放到手机「内部存储 → Download（下载）」，保留压缩包原样。退出游戏，在紫晶切换到《杀戮尖塔 2》，点「模组 → 导入模组 → 选择导入方式 → 导入模组」，从「下载」逐个选择 ZIP。依次启用 **OnnxLib → SpireAdvisorONNX → AdvisorLinkMobileONNX**，再从紫晶启动游戏。前两个指定版本已装好时，只需导入适配包。
+**把下载好的 AdvisorLink 适配包和 OnnxLib、SpireAdvisorONNX 这两个 ZIP 放在手机的同一个文件夹里即可，无需解压。**
+
+在紫晶中切换到《杀戮尖塔 2》，点「模组 → 导入模组」，再选「导入模组」。打开刚才的文件夹，按 **OnnxLib → SpireAdvisorONNX → AdvisorLinkMobileONNX** 的顺序逐个导入并启用，然后启动游戏。已装好指定版本的两个前置时，只需导入适配包。
 
 [查看分步安装说明](INSTALL.md) · 在触控条的「设置 → AI偏好」中看到「先古与问号事件预测」，即可确认适配层已加载。
 
