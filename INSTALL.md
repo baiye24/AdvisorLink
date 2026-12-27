@@ -2,20 +2,28 @@
 
 适用目标为安卓 ARM64、[紫晶 v2.0.5](https://github.com/ModinMobileSTS/SlayTheAmethystModded/releases/tag/v2.0.5) 和《杀戮尖塔 2》v0.115.0。手机本地运行 ONNX 模型，无需启动 Termux、连接电脑或另下 .pt 权重。联机仍需正常连接游戏网络。
 
-## 下载与加载顺序
+## 下载到手机
+
+**把三个 ZIP 放在手机的「内部存储 → Download（下载）」里即可。** 这个位置方便查找，紫晶也可以从其他能访问的文件夹导入。保留三个独立的 ZIP，无需解压、合并或手动复制到游戏目录。
 
 1. 自行准备 OnnxLib-v0.1.1-android-arm64.zip，提供安卓推理运行库。
 2. 自行准备 SpireAdvisorONNX-v0.4.2-android-touchbar-v3.zip，提供顾问、触控条和七份模型。
-3. 从 [安卓 Release](https://github.com/baiye24/AdvisorLink/releases/tag/android-v1.3.0) 下载 **AdvisorLinkMobileONNX-v1.3.0.zip**，提供本次适配。不要选择 GitHub 自动生成的 Source code 压缩包。
+3. 下载 [AdvisorLinkMobileONNX-v1.3.0.zip](https://github.com/baiye24/AdvisorLink/releases/download/android-v1.3.0/AdvisorLinkMobileONNX-v1.3.0.zip)。在 GitHub 发布页手动下载时，展开 Assets（附件），选这个文件，跳过 Source code、安装说明和更新日志。
 
-前两个包都已装好且版本相符时，只需导入第三个。请核对完整文件名，尤其是 android-touchbar-v3。工坊中的电脑版与其他 0.4.2 构建不能保证兼容。
+**已经安装前两个指定版本的玩家，只需下载并导入第 3 个包。** 本页仅提供适配包。请核对前置的完整文件名，尤其是 android-touchbar-v3。电脑版和其他 0.4.2 构建可能不兼容。
 
-## 在紫晶中安装
+如果从聊天软件或网盘收到文件，请先保存到手机本地。找不到 ZIP 时，打开手机「文件管理」，搜索文件名，把它复制到「内部存储 → Download」。从电脑传到手机也可以放在这里。
 
-1. 完全退出游戏，在紫晶切换到《杀戮尖塔 2》。如果手机上启用了旧的 AdvisorLink Mobile 1.2.7、桌面版 AdvisorLink、原版 SpireAdvisor 或其他会自动操作的顾问，请先停用这些冲突项。保留 SpireAdvisorONNX。
-2. 进入「模组 → 导入模组」，在「选择导入方式」里点「导入模组」。按照上面的顺序分别选择 ZIP，不要把三个包压在一起。
-3. 在模组列表启用三项，按 **OnnxLib → SpireAdvisorONNX → AdvisorLinkMobileONNX** 的顺序加载，然后重启游戏。
-4. 使用原来的悬浮触控条打开「设置 → AI偏好」。看到「先古与问号事件预测」说明适配层入口已加载。首次加载模型或切换角色时请等待。
+## 在紫晶中逐个导入
+
+1. 完全退出游戏，打开紫晶，切换到《杀戮尖塔 2》。若之前在手机上启用了旧版 AdvisorLink Mobile 1.2.7、桌面版 AdvisorLink、原版 SpireAdvisor 或其他会自动操作的顾问，请先停用。保留 SpireAdvisorONNX。
+2. 点「模组 → 导入模组」。弹出「选择导入方式」后，再点「导入模组」。这里选 ZIP 文件，跳过「导入文件夹」。
+3. 在系统文件选择器里点「下载」。如果只看到「最近使用」，打开左上角菜单，选「下载」或「内部存储 → Download」。点第 1 个 ZIP，等紫晶完成导入。
+4. 重复第 2、3 步，依次选第 2 个和第 3 个 ZIP。若已装齐前置，第 3 步直接点 AdvisorLinkMobileONNX-v1.3.0.zip 即可。
+5. 返回「模组」列表，确认 **OnnxLib → SpireAdvisorONNX → AdvisorLinkMobileONNX** 三项均已启用，按此顺序加载。然后从紫晶重新启动游戏。
+6. 在游戏悬浮触控条打开「设置 → AI偏好」，能看到「先古与问号事件预测」就说明适配层已加载。这个开关默认关闭，可按需开启。首次加载模型或切换角色时请稍候。
+
+安装可全程手动完成。如果 AI 助手无法操作手机，可以把卡住那一步的界面截图发给它，请它指出下一步点哪里。
 
 ## 从旧版迁移
 
@@ -37,10 +45,6 @@
 **模型无法加载。** 检查第二个包里的 models/ 和 vocab/ 是否完整。模型应为七份 .onnx 文件，不能用 .pt 文件代替。
 
 **触控条存在，却没有事件开关或仍提示不支持多人。** 确认适配模组已启用，第二个包是指定的 android-touchbar-v3 构建。重启后在游戏日志搜索 [AdvisorLinkMobileONNX]。Ready 1.3.0 表示已加载，Disabled 后面会给出原因。遇到版本不匹配时，恢复兼容构建或等待匹配的适配包。联机未显示只读标记时，请先手动关闭自动与辅助，排查版本及其他代操作模组。
-
-## AI 辅助安装提示词
-
-> 请协助我在安卓紫晶启动器为《杀戮尖塔 2》安装 AdvisorLink Mobile ONNX v1.3.0。先检查 OnnxLib-v0.1.1-android-arm64.zip 和 SpireAdvisorONNX-v0.4.2-android-touchbar-v3.zip 是否已经安装，缺少时请告诉我需要提供哪个包。使用 baiye24/AdvisorLink 的 android-v1.3.0 Release 中的 AdvisorLinkMobileONNX-v1.3.0.zip，按两个前置在先、适配层在后的顺序启用。保留存档和已有模型，不动电脑版。重启后检查「设置 → AI偏好」的事件预测开关，联机时检查「联机只读」。无法直接操作手机时请按当前界面指引我完成。
 
 ## 验证范围与致谢
 

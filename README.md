@@ -9,6 +9,12 @@
 > [!IMPORTANT]
 > 玩家需先自行安装 `OnnxLib-v0.1.1-android-arm64.zip` 和 `SpireAdvisorONNX-v0.4.2-android-touchbar-v3.zip`。同为 0.4.2 的其他构建可能无法接入。本包只有适配层 DLL 和清单，不含这两个前置、模型或 Ink Spark 战斗求解器。
 
+## 手机安装
+
+把三个 ZIP 放到手机「内部存储 → Download（下载）」，保留压缩包原样。退出游戏，在紫晶切换到《杀戮尖塔 2》，点「模组 → 导入模组 → 选择导入方式 → 导入模组」，从「下载」逐个选择 ZIP。依次启用 **OnnxLib → SpireAdvisorONNX → AdvisorLinkMobileONNX**，再从紫晶启动游戏。前两个指定版本已装好时，只需导入适配包。
+
+[查看分步安装说明](INSTALL.md) · 在触控条的「设置 → AI偏好」中看到「先古与问号事件预测」，即可确认适配层已加载。
+
 ## 使用方式
 
 | 场景 | 安卓适配后的操作 |
