@@ -20,6 +20,8 @@ public static partial class Bridge
 {
     static bool predictEvents, eventWarning;
     static string eventConfigPath;
+    static string combatConfigPath;
+    static bool CombatSearchEnabled { get; set; }
     static PropertyInfo requestFrame;
     readonly record struct EventInput(byte[] Original, FrameSource Frames, Decision Decision,
                                       int Episode, int Step, int AutoSteps);
@@ -63,11 +65,66 @@ public static partial class Bridge
         button.AddThemeFontSizeOverride("font_size", Math.Max(12, (int)(15f * ____scale)));
         button.TooltipText = __1 ? "让模型参考可预测的事件结果，仅影响本人建议。"
                                 : "Include predictable event outcomes in your own recommendations.";
+        AddCombatPreference(__instance, __0, __1, ____configPath, ____scale);
     }
 
     static void ResetEventPreference(SettingsPanel __instance)
     {
         if (predictEvents) SetEventPreference(__instance, false);
+        if (CombatSearchEnabled) SetCombatPreference(__instance, false);
+    }
+
+    static void AddCombatPreference(SettingsPanel panel, Control parent, bool zh, string configPath, float scale)
+    {
+        if (combatConfigPath == null)
+        {
+            combatConfigPath = Path.Combine(Path.GetDirectoryName(configPath), "AdvisorLink.combat.json");
+            try
+            {
+                CombatSearchEnabled = File.Exists(combatConfigPath) && File.ReadAllText(combatConfigPath).Trim() == "true";
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("[AdvisorLink] CombatSolver defaulted to off: " + ex.Message);
+            }
+        }
+        string label = zh ? "战斗求解（CombatSolver）" : "Combat search (CombatSolver)";
+        Func<bool> getter = () => CombatSearchEnabled;
+        Action<bool> setter = enabled => SetCombatPreference(panel, enabled);
+        var button = (Button)AccessTools.Method(typeof(SettingsPanel), "AddTogglePill")
+            .Invoke(panel, new object[] { parent, label, getter, setter, true });
+        button.CustomMinimumSize = new Vector2(0, Math.Max(40f, 44f * scale));
+        button.AddThemeFontSizeOverride("font_size", Math.Max(12, (int)(15f * scale)));
+        string hint = zh ? "未找到合法方案时，沿用 ONNX 建议。"
+                         : "If no legal plan is found, ONNX advice is used.";
+        var note = (Label)AccessTools.Method(typeof(SettingsPanel), "MakeLabel")
+            .Invoke(panel, new object[] { parent, hint, 12, Hud.Muted, false });
+        note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+    }
+
+    static void SetCombatPreference(SettingsPanel panel, bool enabled)
+    {
+        bool saved = false;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(combatConfigPath));
+            string temp = combatConfigPath + ".tmp";
+            File.WriteAllText(temp, enabled ? "true" : "false");
+            File.Move(temp, combatConfigPath, true);
+            saved = true;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("[AdvisorLink] CombatSolver setting could not be saved: " + ex.Message);
+        }
+
+        CombatSearchEnabled = enabled;
+        ResetCombatSearch();
+        string text = saved
+            ? (Labels.Chinese ? "战斗求解设置已保存" : "CombatSolver setting saved")
+            : (Labels.Chinese ? "保存失败，本次运行仍生效" : "Could not save. Applied for this session.");
+        AccessTools.Method(typeof(SettingsPanel), "ShowToast")
+            .Invoke(panel, new object[] { text, saved ? Hud.Good : Hud.Bad, 2200d });
     }
 
     static void SetEventPreference(SettingsPanel panel, bool enabled)

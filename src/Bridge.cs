@@ -17,8 +17,8 @@ using SpireHost.Driver;
 
 [assembly: AssemblyTitle("AdvisorLink Mobile ONNX")]
 [assembly: AssemblyCompany("baiye24")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
 namespace AdvisorLink;
 
 [ModInitializer("Init")]
@@ -32,7 +32,7 @@ public static partial class Bridge
         try
         {
             Install();
-            Console.WriteLine("[AdvisorLinkMobileONNX] Ready 1.3.0 / SpireAdvisorONNX 0.4.2 / multiplayer advice only");
+            Console.WriteLine("[AdvisorLinkMobileONNX] Ready 1.3.1 / SpireAdvisorONNX 0.4.2 / multiplayer advice only");
         }
         catch(Exception ex)
         {
@@ -51,6 +51,7 @@ public static partial class Bridge
             InstallSafety();
             InstallInference();
             InstallEvents();
+            InstallCombatSearch();
             Hook(typeof(RunContext),"SeatScreen",nameof(UnknownScreen));
             Hook(typeof(RunContext),"SeatStatusBits",nameof(UnknownStatus));
             Hook(typeof(Labels),"Target",nameof(TeammateTarget));

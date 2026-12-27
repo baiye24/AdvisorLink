@@ -1,5 +1,26 @@
 # AdvisorLink Mobile ONNX 更新日志
 
+## 安卓版 v1.3.1
+
+**特别感谢 [Torch1230](https://github.com/Torch1230) 和所有贡献者开发 [CombatSolver 战斗路线求解器](https://github.com/Torch1230/CombatSolver)。** [Steam 创意工坊原作](https://steamcommunity.com/sharedfiles/filedetails/?id=3790899961)
+
+感谢 ydxfkbg1630 提供 [SpireAutopilot](https://github.com/ydxfkbg1630/SpireAutopilot) 安卓轻量版。本包使用其中 0.5.42 版随附的 CombatSolver 1.0.10 内核。感谢 hotwords123 开发 [Random Foreseer](https://github.com/hotwords123/StS2.RandomForeseer)，CombatSolver 的模拟核心使用并修改了该项目的部分代码。
+
+感谢[雨落丶星尘（YuuLuo）](https://space.bilibili.com/52652082/)开发 [SpireAdvisor](https://github.com/YuuLuo/spire-advisor) 和 [SpireNet](https://github.com/YuuLuo/spirenet)，感谢 [OnnxLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3818966822)、[SpireAdvisorONNX](https://steamcommunity.com/sharedfiles/filedetails/?id=3857261684) 和安卓移植作者。
+
+### 本次更新
+
+- 新增「设置 → AI偏好 → 战斗求解（CombatSolver）」，默认关闭。开启后在手机本地推演多个回合，把当前能执行的第一步放到原建议面板首位。单人可继续使用辅助一步和自动爬塔。
+- 面板显示「求解首选」时，首项来自求解器，百分比仍来自 ONNX 顾问。如果无法求解、只找到失败路线或第一步与当前合法动作不符，继续使用 ONNX 建议。
+- 联机只为本机玩家提供建议，禁用顾问自动操作。计算卡牌升级收益时按本机座位读取牌组。求解器不预测队友接下来的行动。
+- 调整出牌偏好或切换求解开关后，顾问会刷新当前建议。奖励选牌、路线、商店和战斗中的额外选牌继续由 ONNX 顾问负责。事件预测开关独立保留。
+
+### 升级与验证
+
+已安装 v1.3.0 和指定前置的玩家，只需在紫晶导入 [AdvisorLinkMobileONNX-v1.3.1.zip](https://github.com/baiye24/AdvisorLink/releases/download/android-v1.3.1/AdvisorLinkMobileONNX-v1.3.1.zip)，确认启用后重启游戏。请停用独立 CombatSolver 和 SpireAutopilot 主模组，避免重复接管。电脑版无需更新。
+
+在 Windows 脱机游戏环境中，用真实战斗状态和 CombatSolver 验证了战士 A10 单人首回合，以及虚拟双人局中二号位战士的建议。测试使用模拟的 ONNX 回复。安卓真机、触控、跨设备联机和完整爬塔尚未实测，暂无手机性能或胜率数据。
+
 ## 安卓版 v1.3.0
 
 本次为安卓独立发布，使用 android 分支和 android-v1.3.0 标签。电脑版仍从 main 分支获取，手机与电脑安装包不能互换。
