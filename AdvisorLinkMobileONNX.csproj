@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DebugType>none</DebugType>
+    <GameDataDir Condition="'$(GameDataDir)' == ''">$(STS2_GAME_DIR)/data_sts2_windows_x86_64</GameDataDir>
+    <AdvisorDir Condition="'$(AdvisorDir)' == ''">$(SPIREADVISOR_ONNX_DIR)</AdvisorDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <Reference Include="sts2" HintPath="$(GameDataDir)/sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(GameDataDir)/GodotSharp.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameDataDir)/0Harmony.dll" Private="false" />
+    <Reference Include="SpireAdvisorONNX" HintPath="$(AdvisorDir)/SpireAdvisorONNX.dll" Private="false" />
+    <None Update="AdvisorLinkMobileONNX.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameDataDir)/sts2.dll') or !Exists('$(GameDataDir)/0Harmony.dll') or !Exists('$(GameDataDir)/GodotSharp.dll')" Text="Set GameDataDir to the game data directory containing sts2.dll, 0Harmony.dll and GodotSharp.dll." />
+    <Error Condition="!Exists('$(AdvisorDir)/SpireAdvisorONNX.dll')" Text="Set AdvisorDir to the folder containing SpireAdvisorONNX.dll from 0.4.2 android-touchbar-v3." />
+  </Target>
+</Project>

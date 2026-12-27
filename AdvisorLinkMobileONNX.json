@@ -1,0 +1,21 @@
+{
+  "id": "AdvisorLinkMobileONNX",
+  "name": "AdvisorLink Mobile · ONNX 联机适配",
+  "author": "baiye24",
+  "version": "1.3.0",
+  "description": "配合外装的 OnnxLib 0.1.1 Android ARM64 和 SpireAdvisorONNX 0.4.2 android-touchbar-v3。单人保留原顾问操作，联机只提示自己，禁用代操作。设置 → AI偏好 可选事件预测。不含模型、原版顾问或 Ink Spark。",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": false,
+  "dependencies": [
+    {
+      "id": "OnnxLib",
+      "min_version": "0.1.1"
+    },
+    {
+      "id": "SpireAdvisorONNX",
+      "min_version": "0.4.2"
+    }
+  ],
+  "min_game_version": "0.115.0"
+}

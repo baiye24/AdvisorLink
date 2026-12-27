@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.log
+*.dll
+*.so
+*.dylib
+*.pt
+*.onnx
+*.zip
