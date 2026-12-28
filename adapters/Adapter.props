@@ -13,6 +13,11 @@
     <DefineConstants Condition="'$(Branch)' == 'Stable'">$(DefineConstants);STABLE</DefineConstants>
     <InkDir Condition="'$(InkDir)' == ''">$(AdapterGame)/mods/XiaoSpireHint</InkDir>
     <DataDir>$(AdapterGame)/data_sts2_windows_x86_64</DataDir>
+    <!-- The universal package's top-level SpireAdvisor.dll is only a selector. -->
+    <AdvisorDir>$(AdapterGame)/mods/SpireAdvisor</AdvisorDir>
+    <AdvisorAssembly>$(AdvisorDir)/SpireAdvisor.dll</AdvisorAssembly>
+    <AdvisorAssembly Condition="'$(Branch)' == 'Beta' and Exists('$(AdvisorDir)/SpireAdvisor.Beta.dll')">$(AdvisorDir)/SpireAdvisor.Beta.dll</AdvisorAssembly>
+    <AdvisorAssembly Condition="'$(Branch)' == 'Stable' and Exists('$(AdvisorDir)/Stable/SpireAdvisor.Stable.dll')">$(AdvisorDir)/Stable/SpireAdvisor.Stable.dll</AdvisorAssembly>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="$(DataDir)/System.*.dll;$(DataDir)/mscorlib.dll;$(DataDir)/netstandard.dll;$(DataDir)/Microsoft.CSharp.dll" Exclude="$(DataDir)/*Native*.dll" Private="false" />
@@ -20,7 +25,7 @@
     <Reference Include="sts2" HintPath="$(DataDir)/sts2.dll" Private="false" />
     <Reference Include="GodotSharp" HintPath="$(DataDir)/GodotSharp.dll" Private="false" />
     <Reference Include="0Harmony" HintPath="$(DataDir)/0Harmony.dll" Private="false" />
-    <Reference Include="SpireAdvisor" HintPath="$(AdapterGame)/mods/SpireAdvisor/SpireAdvisor.dll" Private="false" />
+    <Reference Include="SpireAdvisor" HintPath="$(AdvisorAssembly)" Private="false" />
     <Reference Include="XiaoSpireHint" HintPath="$(InkDir)/XiaoSpireHint.dll" Private="false" />
   </ItemGroup>
 </Project>

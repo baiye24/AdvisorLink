@@ -1,17 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <GameDir Condition="'$(GameDir)' == ''">$(STS2_GAME_DIR)</GameDir>
-    <DataDir>$(GameDir)/data_sts2_windows_x86_64</DataDir>
+    <!-- v0.111.1 only loads the main DLL, so it contains the stable implementation. -->
+    <Branch>Stable</Branch>
   </PropertyGroup>
+  <Import Project="adapters/Adapter.props" />
   <ItemGroup>
     <Compile Include="loader/Entry.cs" />
     <None Update="AdvisorLink.json" CopyToOutputDirectory="PreserveNewest" />
-    <Reference Include="sts2" HintPath="$(DataDir)/sts2.dll" Private="false" />
-    <Reference Include="GodotSharp" HintPath="$(DataDir)/GodotSharp.dll" Private="false" />
-    <ProjectReference Include="adapters/Beta/AdvisorLink.Beta.csproj" />
-    <ProjectReference Include="adapters/Stable/AdvisorLink.Stable.csproj" />
+    <ProjectReference Include="adapters/Beta/AdvisorLink.Beta.csproj" Aliases="BetaAdapter" />
   </ItemGroup>
 </Project>

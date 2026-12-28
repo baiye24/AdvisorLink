@@ -10,7 +10,7 @@ namespace AdvisorLink;
 
 public static partial class Bridge {
     static SettingsPanel mousePanel;
-    static (bool sl,bool coop,int pace) lastMouseOptions;
+    static (bool sl,bool coop,int pace,bool autoOn) lastMouseOptions;
 
     static void SetupMousePanel(){
         Hook(typeof(SettingsPanel),"Show",nameof(BuildMousePanel));
@@ -23,9 +23,10 @@ public static partial class Bridge {
     }
 
     // SettingsPanel already refreshes on Show, hotkeys and button presses.
-    // Catch changes made from the combat panel too, without re-styling each frame.
+    // The native toggle also rewrites its label directly on click. Refresh
+    // after the state changes to restore the co-op label and custom hotkey.
     static void RefreshMousePanel(){
-        if(mousePanel?.Visible==true && lastMouseOptions!=(InkEnabled,Coop(),LinkPace()))
+        if(mousePanel?.Visible==true && lastMouseOptions!=(InkEnabled,Coop(),LinkPace(),AutoOn))
             mousePanel.RefreshFromConfig();
     }
 
@@ -53,7 +54,7 @@ public static partial class Bridge {
         top.AddThemeConstantOverride("separation",(int)(6*____scale));
         body.AddChild(top);
         body.MoveChild(top,0);
-        header(top,zh?"自动爬塔与打法":"Auto-Play & Strategy");
+        header(top,zh?"自动操作与打法":"Automation & Strategy");
         HFlowContainer Row(){
             var row=new HFlowContainer{MouseFilter=Control.MouseFilterEnum.Ignore};
             row.AddThemeConstantOverride("h_separation",(int)(8*____scale));
@@ -88,8 +89,8 @@ public static partial class Bridge {
             speeds[i]=Option(pace,"AdvisorLinkPace"+index,names[index],
                 ()=>LinkPace()==index,()=>{if(InkEnabled&&!Coop())SetLinkPace(index);});
         }
-        var notice=label(top,zh?"联机只给本人建议，自动爬塔和接管已停用。":
-            "Co-op is advice only. Auto-play and takeover are disabled.",12,Hud.Mid,false);
+        var notice=label(top,zh?"联机开启自动战斗后，SL 和 NoSL 都只操作你的角色。选路、事件、奖励等仅提供建议。":
+            "In co-op, SL and NoSL can both automate combat for your character only. Paths, events and rewards stay manual with advice.",12,Hud.Mid,false);
         notice.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         void Lock(Button button,bool disabled){
             button.Disabled=disabled;
@@ -99,11 +100,11 @@ public static partial class Bridge {
         }
         ____refreshers.Add(()=>{
             var coop=Coop();
-            Lock(auto,coop);
-            if(coop)auto.Text=zh?"自动爬塔  ○ 关":"Auto-Play  ○ OFF";
+            if(coop)auto.Text=auto.Text.Replace("自动爬塔 (","本人自动战斗 (").Replace("Auto-Play (","Auto-battle for me (");
             notice.Visible=coop;
+            pace.Visible=!coop;
             foreach(var speed in speeds)Lock(speed,coop||!InkEnabled);
-            lastMouseOptions=(InkEnabled,coop,LinkPace());
+            lastMouseOptions=(InkEnabled,coop,LinkPace(),AutoOn);
         });
         mousePanel=__instance;
     }

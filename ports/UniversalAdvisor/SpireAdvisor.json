@@ -1,0 +1,12 @@
+{
+  "id": "SpireAdvisor",
+  "name": "SpireAdvisor · 双版本顾问",
+  "author": "YuuLuo / AdvisorLink 非官方适配",
+  "description": "Windows 正式版 v0.111.1 与公测版 v0.115.0 通用。重启游戏时自动匹配顾问，共用已有模型，分开保存设置。只启用一份 SpireAdvisor。F11 打开设置，单人 F10 切换自动爬塔。",
+  "version": "1.9.0",
+  "min_game_version": "0.111.1",
+  "has_dll": true,
+  "has_pck": false,
+  "dependencies": [],
+  "affects_gameplay": false
+}

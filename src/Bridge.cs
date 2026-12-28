@@ -7,6 +7,7 @@ using System.Reflection.Emit;
 #endif
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
+using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -19,8 +20,8 @@ using SpireHost.Driver;
 using X=XiaoSpireHint;
 [assembly: AssemblyTitle("AdvisorLink")]
 [assembly: AssemblyCompany("baiye24")]
-[assembly: AssemblyVersion("1.2.10.0")]
-[assembly: AssemblyFileVersion("1.2.10.0")]
+[assembly: AssemblyVersion("1.2.11.0")]
+[assembly: AssemblyFileVersion("1.2.11.0")]
 namespace AdvisorLink;
 
 public static partial class Bridge {
@@ -34,9 +35,9 @@ public static partial class Bridge {
         try {
             Install();
 #if STABLE
-            Godot.GD.Print("[AdvisorLink] Ready / v1.2.10 · Stable 0.111.1 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.11 · Stable 0.111.1 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
 #else
-            Godot.GD.Print("[AdvisorLink] Ready / v1.2.10 · Beta 0.115.0 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.11 · Beta 0.115.0 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
 #endif
         } catch(Exception ex) {
             h?.UnpatchAll(Id); h=null;
@@ -104,9 +105,19 @@ public static partial class Bridge {
         SpireAdvisor.StableLink.SuppressScan=Sync;
 #endif
     }
-    static bool Coop()=>RunManager.Instance?.DebugOnlyGetState()?.Players.Count>1;
+    static bool Coop(){
+        var rm=RunManager.Instance;
+        return rm?.DebugOnlyGetState() is {} r && (r.Players.Count>1 ||
+            rm.NetService?.Type is NetGameType.Host or NetGameType.Client);
+    }
     static bool MayAssist()=>!Coop()&&!Owns()&&!refreshAdvisor&&!AutoPaused;
-    static bool MayTick(AutoPlay __instance){
+    static bool MayTick(AutoPlay __instance,AdvisorLoop __0,double __1,bool __2){
+        if(Coop()){
+            // Never enter the solo driver in multiplayer. It can click events,
+            // close overlays and start new runs without going through Assist.
+            CoopFrame(__instance,__0,__1,__2);
+            return false;
+        }
         if(MayAssist())return true;
         __instance.ResetPending();return false;
     }
@@ -129,6 +140,7 @@ public static partial class Bridge {
     static void Normalize(Decision __instance){
         if(!multi)return;
         __instance.ActingSeat=seat;
+        CaptureCoopDecision(__instance);
         var a=__instance.Actions;
         for(int i=0;i<a.Count;i++){var action=a[i];action.Seat=seat;a[i]=action;}
     }
@@ -177,7 +189,7 @@ public static partial class Bridge {
     static readonly AccessTools.FieldRef<AdvisorLoop,Decision> Asked=AccessTools.FieldRefAccess<AdvisorLoop,Decision>("<AskDecision>k__BackingField");
     static bool Sync(AdvisorLoop loop){
         var hud=HudOf(loop);
-        if(Owns()){
+        if(Owns() && !(Coop() && AutoOn)){
             if(!paused){
                 paused=true;restore=hud.Visible;Asked(loop)=null;
                 MarksOf(loop).Clear(); Marked(loop)=-1;

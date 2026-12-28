@@ -1,0 +1,19 @@
+SpireAdvisor 1.9.0 · Windows 双版本顾问
+原作者 YuuLuo，MIT 许可见同目录 SpireAdvisor-LICENSE.txt。双版本入口与正式版适配由 AdvisorLink 项目提供。
+
+只需安装一次
+1. 退出游戏。把旧 SpireAdvisor 文件夹移到 mods 以外备份。若已订阅原版顾问，停用订阅版顾问。每个模组只启用一份。
+2. 将压缩包中的 SpireAdvisor 整个文件夹放进游戏的 mods，确保 mods\SpireAdvisor\SpireAdvisor.json 存在。保留 Stable 子目录和两个分支 DLL。
+3. 已订阅联动时，等工坊更新到 AdvisorLink 1.2.11，单独安装顾问即可。手动升级旧版联动时，将原 AdvisorLink 文件夹移到 mods 外备份，再把合包中的 AdvisorLink 文件夹放进 mods。
+4. 继续使用 Ink Spark 0.1.46（XiaoSpireHint）和已有的 SpireNet 标准模式权重。这两项需另备。共用权重建议放在 %LOCALAPPDATA%\SpireAdvisor\models，文件后缀为 .pt。原来放在顾问文件夹中的 models 也可移回 mods\SpireAdvisor\models。
+5. 在游戏中启用 SpireAdvisor、XiaoSpireHint 和 AdvisorLink，让联动最后加载。首次运行可能需要联网准备 Python 环境。按 F11 查看顾问服务和角色模型，单人按 F10 切换自动爬塔。联机按 F10 切换「本人自动战斗」，每局默认关闭。战斗外仅提供建议，事件、选路、商店和奖励等均由本人操作。
+
+保留设置
+公测版手动安装用户将旧顾问目录中的 SpireAdvisor.config.json 复制回 mods\SpireAdvisor\。
+从工坊版顾问迁移时，若本地没有公测设置，可将 %LOCALAPPDATA%\SpireAdvisor\SpireAdvisor.config.json 复制到 mods\SpireAdvisor\。已有配置不用覆盖。
+正式版旧顾问目录中如有同名文件，复制到 mods\SpireAdvisor\Stable\。原先保存在 %LOCALAPPDATA%\SpireAdvisorStable 的设置可保留在原处。
+两个版本的设置独立保存。联动旧版说明中的分支顾问已包含在本包中，无需重复安装。
+
+切换分支
+退出游戏，在 Steam 切换分支并等更新完成，重新启动即可。支持 Windows 正式版 v0.111.1 和公测版 v0.115.0。其他构建会停止加载并记录原因。
+可在游戏 logs\godot.log 中查找 [SpireAdvisor] Selected 和 [AdvisorLink] Ready，确认两处都是 Stable 0.111.1 或都是 Beta 0.115.0。

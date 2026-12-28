@@ -50,10 +50,23 @@ public static partial class Bridge {
         return false;
     }
     static void SyncEnabled(){
-        if(AutoOn&&Coop()){StopAuto();return;}
+        var run=RunManager.Instance?.DebugOnlyGetState();
+        var session=Coop()?run:null;
+        if(coopRun!=session){
+            coopRun=session;
+            ClearCoopBattle();
+            // Opt in once per co-op run. Neither entering nor leaving a lobby
+            // should carry a previous run's auto-play into a new game.
+            if(AutoOn){StopAuto();return;}
+        }
         bool enabled=AutoOn;
         if(enabled==lastAuto)return;
         lastAuto=enabled;
+        coopPlan=lastSelection=null;
+        if(coopRun!=null){
+            refreshAdvisor=true;
+            AutoOf(activeLoop).ResetPending();
+        }
         linkedFight=advisorFight=null;
         if(!enabled){
             if(X.Pilot.On)X.Pilot.Set(false);
@@ -69,6 +82,8 @@ public static partial class Bridge {
     static void EndLoop(AdvisorLoop __instance){
         if(activeLoop!=__instance)return;
         EndLinkedFight();
+        ClearCoopBattle();
+        coopRun=null;
         activeLoop=null;
         lastAuto=false;
     }
@@ -171,7 +186,7 @@ public static partial class Bridge {
         bool linked=AutoOn&&!coop;
         pilot.Visible=!coop&&(InkEnabled||linked);
         if(linked)pilot.Text=Labels.Chinese?"停止自动爬塔":"Stop auto-play";
-        towerButton.Text=Labels.Chinese?"爬塔设置":"Auto-play settings";
+        towerButton.Text=coop?(Labels.Chinese?"战斗设置":"Combat settings"):(Labels.Chinese?"爬塔设置":"Auto-play settings");
         towerButton.Visible=OptionsPanel!=null;
     }
 }

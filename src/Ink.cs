@@ -44,7 +44,7 @@ public static partial class Bridge {
     static bool panelLoaded,panelCustom,panelDragging;
     static Vector2 panelSavedPos,panelDragOffset;
     static bool Owns()=>InkEnabled && until>Clock.TickCount64;
-    static bool Solo()=>X.Reader.Run() is { Players.Count:1 } r && LocalContext.IsMe(r.Players[0]);
+    static bool Solo()=>!Coop() && X.Reader.Run() is { Players.Count:1 } r && LocalContext.IsMe(r.Players[0]);
     static readonly Dictionary<string,FieldInfo> fields=typeof(X.Entry).GetFields(BindingFlags.NonPublic|BindingFlags.Static).ToDictionary(f=>f.Name);
     static T Read<T>(string key)=>(T)fields[key].GetValue(null);
     static void Put(string key,object val)=>fields[key].SetValue(null,val);
@@ -150,30 +150,31 @@ public static partial class Bridge {
         hintKind=null;pendingHintKind=null;inHintAsk=false;
         until=0;
     }
+    static string CoopPosition(Player p,CombatState c){
+        var b=new StringBuilder(X.Reader.Version(p,c,Read<long>("_actions")));
+        foreach(var card in p.PlayerCombatState.Hand.Cards)b.Append('/').Append(X.Ids.Of(card));
+        b.Append("|potions");
+        foreach(var slot in p.PotionSlots)b.Append('/').Append(slot?.Id.Entry);
+        void Unit(Creature u){
+            if(u==null)return;
+            b.Append('|').Append(u.CombatId).Append(':').Append(u.CurrentHp).Append(':').Append(u.Block)
+             .Append(':').Append(u.Monster?.NextMove?.Id);
+            foreach(var power in u.Powers)b.Append('/').Append(power.Id.Entry).Append(':').Append(power.Amount);
+        }
+        Unit(p.Creature);Unit(p.Osty);foreach(var enemy in c.Enemies)Unit(enemy);
+        return b.ToString();
+    }
     static bool BeforeInk(){
+        coopAnswer=null;
         skipInk=false;
         CheckMode();
         claimed=false;
         var r=X.Reader.Run();var p=X.Reader.Me(r);var c=X.Reader.Combat();
         currentBeam=CombatWidth(r,c);
-        bool coop=r!=null && r.Players.Count>1;
+        bool coop=Coop();
         if((coop || !InkEnabled) && X.Pilot.On)X.Pilot.Set(false);
         if(c==null||p?.PlayerCombatState==null||!p.Creature.IsAlive||!LocalContext.IsMe(p)||CombatManager.Instance.IsOverOrEnding){c=null;p=null;}
-        string key=null;
-        if(coop && c!=null){
-            var b=new StringBuilder(X.Reader.Version(p,c,Read<long>("_actions")));
-            foreach(var card in p.PlayerCombatState.Hand.Cards)b.Append('/').Append(X.Ids.Of(card));
-            b.Append("|potions");
-            foreach(var slot in p.PotionSlots)b.Append('/').Append(slot?.Id.Entry);
-            void Unit(Creature u){
-                if(u==null)return;
-                b.Append('|').Append(u.CombatId).Append(':').Append(u.CurrentHp).Append(':').Append(u.Block)
-                 .Append(':').Append(u.Monster?.NextMove?.Id);
-                foreach(var power in u.Powers)b.Append('/').Append(power.Id.Entry).Append(':').Append(power.Amount);
-            }
-            Unit(p.Creature);Unit(p.Osty);foreach(var enemy in c.Enemies)Unit(enemy);
-            key=b.ToString();
-        }
+        string key=coop && c!=null?CoopPosition(p,c):null;
         bool changed=c!=board || p!=self;
         if(changed)lastRequest=default;
         if(changed || key!=position){Invalidate(changed);board=c;self=p;position=key;choice=null;}
@@ -333,7 +334,10 @@ public static partial class Bridge {
         if(!string.IsNullOrEmpty(kind)&&__0!=null)__0=InjectSelectKind(__0,kind);
     }
     static bool Show(X.Answer __0,Player __1,CombatState __2){
-        if(InkEnabled && self!=null && __1==self && __2==board && !IsUnsafeGambit(__0,__1,__2) && (!Coop()||LocalAnswer(__0,__1,__2)))return true;
+        if(InkEnabled && self!=null && __1==self && __2==board && !IsUnsafeGambit(__0,__1,__2) && (!Coop()||LocalAnswer(__0,__1,__2))){
+            if(Coop() && AutoOn)coopAnswer=__0;
+            return true;
+        }
         X.Overlay.Hide();return false;
     }
     static bool ShouldRejectGambit(bool hasGambitPower,int playerHp,int playerBlock,int incomingDamage,int totalEnemyHp)

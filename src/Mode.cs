@@ -2,6 +2,7 @@ using System;
 using Godot;
 using HarmonyLib;
 using SpireAdvisor.Advisor;
+using SpireAdvisor.Decisions;
 using SpireAdvisor.Game;
 using X=XiaoSpireHint;
 
@@ -12,7 +13,12 @@ public static partial class Bridge {
     static bool? previousMode;
     static bool refreshAdvisor;
     static Button modeButton;
-    static string ModeTitle(bool coop)=> (InkEnabled?"Ink Spark":"SpireAdvisor")+(coop?" · 联机仅提示":"");
+    static string ModeTitle(bool coop){
+        var title=InkEnabled?"Ink Spark":"SpireAdvisor";
+        if(!coop)return title;
+        if(Labels.Chinese)return title+(AutoOn?" · 联机本人自动战斗":" · 联机仅提示");
+        return title+(AutoOn?" · Co-op auto-battle (you only)":" · Co-op advice only");
+    }
     static string ModeButton()=>InkEnabled?"SL  ·  切到 NoSL  [F1]":"NoSL  ·  切到 SL  [F1]";
     static void CheckMode(){
         bool enabled=InkEnabled;
