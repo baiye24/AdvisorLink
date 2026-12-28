@@ -87,14 +87,32 @@ public static partial class Bridge {
         Hook(typeof(X.Overlay),"Panel",post:nameof(Panel));
         Hook(typeof(X.Settings),"Load",post:nameof(Keys));
         Hook(typeof(X.Settings),"Read",post:nameof(Keys));
+        Hook(typeof(X.Settings),"Save",nameof(KeepPendingPanelKey));
         Hook(typeof(X.Overlay),"KeyTag",nameof(KeyLabel));
         Hook(typeof(X.Settings),"ToggleHint",post:nameof(CheckMode));
         Keys();
     }
+    // The former link default opens game feedback. Ink's own default toggles
+    // advisor auto-play. Keep all other panel bindings from settings.txt.
+    static Key PanelKey(Key key)=>key is Key.F2 or Key.F10 or Key.None ? Key.F4 : key;
     static void Keys(){
-        X.Settings.KeyHint=Key.F1;X.Settings.KeyPanel=Key.F2;X.Settings.KeyCancel=Key.F3;
+        X.Settings.KeyHint=Key.F1;X.Settings.KeyPanel=PanelKey(X.Settings.KeyPanel);X.Settings.KeyCancel=Key.F3;
         X.Settings.KeyPilot=Key.None;X.Settings.KeyPace=Key.None;
         CheckMode();
+    }
+    // Ink polls the file every two seconds. A button press can save before
+    // that poll. Merge just the key, so the button's own change survives too.
+    static readonly Func<string,Key,Key> InkKeyOr=AccessTools.Method(typeof(X.Settings),"KeyOr").CreateDelegate<Func<string,Key,Key>>();
+    static void KeepPendingPanelKey(string ____path,DateTime ____stamp){
+        if(string.IsNullOrEmpty(____path))return;
+        try{
+            if(!File.Exists(____path)||File.GetLastWriteTimeUtc(____path)==____stamp)return;
+            foreach(var line in File.ReadLines(____path)){
+                int split=line.IndexOf('=');
+                if(split<0||!line[..split].Trim().Equals("key_panel",StringComparison.OrdinalIgnoreCase))continue;
+                X.Settings.KeyPanel=PanelKey(InkKeyOr(line[(split+1)..].Trim(),X.Settings.KeyPanel));
+            }
+        }catch(IOException){}catch(UnauthorizedAccessException){}
     }
     static bool KeyLabel(Key __0,ref string __result){
         if(__0!=Key.None)return true;__result="";return false;
