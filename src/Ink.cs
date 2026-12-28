@@ -35,7 +35,11 @@ public static partial class Bridge {
     static bool inHintAsk;
     static readonly JsonSerializerOptions hintJsonOpts=new(){Encoder=JavaScriptEncoder.UnsafeRelaxedJsonEscaping};
     const float PanelMargin=16f,PanelDefaultTop=120f,GrowGap=8f;
+#if STABLE
+    static string panelConfigPath=Path.Combine(SpireAdvisor.Entry.StableDataDir,"advisorlink_panel.json");
+#else
     static string panelConfigPath=Path.Combine(Clock.GetFolderPath(Clock.SpecialFolder.LocalApplicationData),"SpireAdvisor","advisorlink_panel.json");
+#endif
     static PanelContainer wiredPanel;
     static bool panelLoaded,panelCustom,panelDragging;
     static Vector2 panelSavedPos,panelDragOffset;

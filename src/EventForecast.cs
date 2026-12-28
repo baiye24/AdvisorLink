@@ -73,7 +73,11 @@ static partial class EventForecast {
         // relics may consume further randomness, so do not guess its identity.
         var eligible=(IEnumerable<RelicModel>)typeof(NeowsBones).GetMethod("GetValidRelics",Static).Invoke(null,new object[]{owner});
         var pool=eligible.ToList();
+#if STABLE
+        Copy(owner.PlayerRng.Rewards).Shuffle(pool);
+#else
         pool.UnstableShuffle(Copy(owner.PlayerRng.NonCombatGeneration));
+#endif
         foreach(var item in pool.Take(dst.Relic.DynamicVars["Relics"].IntValue))Model(dst,item);
     }
 

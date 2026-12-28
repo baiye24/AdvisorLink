@@ -46,14 +46,22 @@ static partial class EventForecast {
                 var candidates=owner.Deck.Cards.Where(c=>c!=null && c.IsUpgradable &&
                     (relic is not WarPaint || c.Type==CardType.Skill) &&
                     (relic is not Whetstone || c.Type==CardType.Attack)).ToList();
+#if STABLE
+                candidates.StableShuffle(Copy(owner.RunState.Rng.Niche));
+#else
                 candidates.StableShuffle(Copy(owner.PlayerRng.NonCombatGeneration));
+#endif
                 foreach(var c in candidates.Take(relic.DynamicVars.Cards.IntValue))
                     Card(dst,Display(c,owner,1),owner);
                 break;
             case BeautifulBracelet:
                 var swift=ModelDb.Enchantment<Swift>();
                 var eligible=owner.Deck.Cards.Where(c=>swift.CanEnchant(c)).ToList();
+#if STABLE
+                eligible.UnstableShuffle(Copy(owner.RunState.Rng.Niche));
+#else
                 eligible.UnstableShuffle(Copy(owner.PlayerRng.NonCombatGeneration));
+#endif
                 foreach(var source in eligible.Take(relic.DynamicVars.Cards.IntValue)){
                     var copy=Display(source,owner);
                     copy.EnchantInternal(swift.ToMutable(),relic.DynamicVars["Swift"].IntValue);
@@ -63,7 +71,11 @@ static partial class EventForecast {
             case DistinguishedCape:
                 var curses=ModelDb.CardPool<CurseCardPool>().GetUnlockedCards(owner.UnlockState,owner.RunState.CardMultiplayerConstraint)
                     .Where(c=>c.CanBeGeneratedByModifiers).OrderBy(c=>c.Id).ToList();
+#if STABLE
+                var curseStream=Copy(owner.RunState.Rng.Niche);
+#else
                 var curseStream=Copy(owner.PlayerRng.NonCombatGeneration);
+#endif
                 for(int i=0;i<relic.DynamicVars["Curses"].IntValue && curses.Count>0;i++){
                     var curse=curseStream.NextItem(curses);
                     curses.Remove(curse);
@@ -72,7 +84,11 @@ static partial class EventForecast {
                 break;
             case PandorasBox:
             case LeafyPoultice:
+#if STABLE
+                var transforms=Copy(relic is PandorasBox?owner.RunState.Rng.Niche:owner.PlayerRng.Transformations);
+#else
                 var transforms=Copy(owner.PlayerRng.Transformations);
+#endif
                 var deck=owner.Deck.Cards;
                 IEnumerable<CardModel> originals=relic is PandorasBox
                     ?deck.Where(c=>c.IsBasicStrikeOrDefend && c.IsRemovable)
@@ -88,7 +104,11 @@ static partial class EventForecast {
             case AlchemicalCoffer:
                 // These effects sample without replacement within the batch.
                 var count=relic.DynamicVars[relic is PhialHolster?"Potions":"PotionSlots"].IntValue;
+#if STABLE
+                foreach(var potion in PotionFactory.CreateRandomPotionsOutOfCombat(owner,count,Copy(owner.RunState.Rng.CombatPotionGeneration)))
+#else
                 foreach(var potion in PotionFactory.CreateRandomPotionsOutOfCombat(owner,count,Copy(owner.PlayerRng.NonCombatGeneration)))
+#endif
                     Model(dst,potion);
                 break;
             case Cauldron:
@@ -107,9 +127,16 @@ static partial class EventForecast {
     static void AncientCards(Player owner,EventOptionInfo dst,Rng rng){
         var own=owner.Character.CardPool;
         var relic=dst.Relic;
+#if STABLE
+        var niche=Copy(owner.RunState.Rng.Niche);
+        int packs=0;
+        void Offer(int count,CardCreationOptions options){
+            foreach(var c in RollCards(owner,count,options,rng,niche,packs))Card(dst,c,owner);
+#else
         int packs=0;
         void Offer(int count,CardCreationOptions options){
             foreach(var c in RollCards(owner,count,options,rng,packs))Card(dst,c,owner);
+#endif
             if(options.Flags.HasFlag(CardCreationFlags.IsCardReward))packs++;
         }
         CardCreationOptions Default(CardPoolModel pool)=>new(new[]{pool},CardCreationSource.Other,CardRarityOddsType.RegularEncounter);
@@ -118,11 +145,18 @@ static partial class EventForecast {
 
         switch(relic){
             case Kaleidoscope:
+#if STABLE
+                // Color selection and WingCharm share the same stream on stable.
+                for(int pack=0;pack<relic.DynamicVars.Cards.IntValue;pack++){
+                    var others=owner.UnlockState.CharacterCardPools.Where(p=>p!=own).ToList();
+                    others.StableShuffle(niche);
+#else
                 // Character selection and actual card generation are separate streams.
                 var colors=Copy(owner.PlayerRng.NonCombatGeneration);
                 for(int pack=0;pack<relic.DynamicVars.Cards.IntValue;pack++){
                     var others=owner.UnlockState.CharacterCardPools.Where(p=>p!=own).ToList();
                     others.StableShuffle(colors);
+#endif
                     foreach(var pool in others.Take(3))
                         Offer(1,Default(pool).WithFlags(CardCreationFlags.NoCardPoolModifications));
                 }

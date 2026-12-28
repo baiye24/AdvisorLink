@@ -1,0 +1,26 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <!-- Both game mods expose types declared against the shipped runtime. -->
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>true</NoStdLib>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GameDir Condition="'$(GameDir)' == ''">$(STS2_GAME_DIR)</GameDir>
+    <StableGameDir Condition="'$(StableGameDir)' == ''">$(STS2_STABLE_GAME_DIR)</StableGameDir>
+    <AdapterGame>$(GameDir)</AdapterGame>
+    <AdapterGame Condition="'$(Branch)' == 'Stable'">$(StableGameDir)</AdapterGame>
+    <DefineConstants Condition="'$(Branch)' == 'Stable'">$(DefineConstants);STABLE</DefineConstants>
+    <InkDir Condition="'$(InkDir)' == ''">$(AdapterGame)/mods/XiaoSpireHint</InkDir>
+    <DataDir>$(AdapterGame)/data_sts2_windows_x86_64</DataDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(DataDir)/System.*.dll;$(DataDir)/mscorlib.dll;$(DataDir)/netstandard.dll;$(DataDir)/Microsoft.CSharp.dll" Exclude="$(DataDir)/*Native*.dll" Private="false" />
+    <Compile Include="$(MSBuildThisFileDirectory)../src/*.cs" />
+    <Reference Include="sts2" HintPath="$(DataDir)/sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(DataDir)/GodotSharp.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(DataDir)/0Harmony.dll" Private="false" />
+    <Reference Include="SpireAdvisor" HintPath="$(AdapterGame)/mods/SpireAdvisor/SpireAdvisor.dll" Private="false" />
+    <Reference Include="XiaoSpireHint" HintPath="$(InkDir)/XiaoSpireHint.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+#if !STABLE
 using System.Reflection.Emit;
+#endif
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Runs;
@@ -17,11 +19,10 @@ using SpireHost.Driver;
 using X=XiaoSpireHint;
 [assembly: AssemblyTitle("AdvisorLink")]
 [assembly: AssemblyCompany("baiye24")]
-[assembly: AssemblyVersion("1.2.9.0")]
-[assembly: AssemblyFileVersion("1.2.9.0")]
+[assembly: AssemblyVersion("1.2.10.0")]
+[assembly: AssemblyFileVersion("1.2.10.0")]
 namespace AdvisorLink;
 
-[ModInitializer("Init")]
 public static partial class Bridge {
     const string Id="baiye24.advisorlink.coop.v1";
     static Harmony h;
@@ -32,40 +33,64 @@ public static partial class Bridge {
         if(h!=null)return;
         try {
             Install();
-            Godot.GD.Print("[AdvisorLink] Ready / v1.2.9 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+#if STABLE
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.10 · Stable 0.111.1 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+#else
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.10 · Beta 0.115.0 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+#endif
         } catch(Exception ex) {
             h?.UnpatchAll(Id); h=null;
             Godot.GD.PrintErr("[AdvisorLink] Integration disabled: "+ex);
         }
     }
+#if STABLE
+    static void Hook(Type t,string name,string pre=null,string post=null) {
+        var m=AccessTools.Method(t,name) ?? throw new MissingMethodException(t.FullName,name);
+        HarmonyMethod P(string n)=>n==null?null:new HarmonyMethod(AccessTools.Method(typeof(Bridge),n)??throw new MissingMethodException(n));
+        h.Patch(m,P(pre),P(post));
+#else
     static void Hook(Type t,string name,string pre=null,string post=null,string trans=null) {
         var m=AccessTools.Method(t,name) ?? throw new MissingMethodException(t.FullName,name);
         HarmonyMethod P(string n)=>n==null?null:new HarmonyMethod(AccessTools.Method(typeof(Bridge),n)??throw new MissingMethodException(n));
         h.Patch(m,P(pre),P(post),P(trans));
+#endif
     }
     public static void Install(){
         if(h!=null)return;
+#if STABLE
+        if(!SpireAdvisor.Entry.IsSupportedGame || typeof(Scanner).Assembly.ManifestModule.ModuleVersionId.ToString()!="3faed1d8-6fac-41cc-9ed6-8942fc61cb3f" ||
+           typeof(X.Entry).Assembly.ManifestModule.ModuleVersionId.ToString()!="d842da4a-4c9e-4940-899f-3375e2cb2e07")
+            throw new NotSupportedException("Use the paired Stable SpireAdvisor build and XiaoSpireHint 0.1.46");
+#else
         if(typeof(Scanner).Assembly.ManifestModule.ModuleVersionId.ToString()!="e1f9fdf2-a346-483a-8429-2476f90b1172" ||
            typeof(X.Entry).Assembly.ManifestModule.ModuleVersionId.ToString()!="d842da4a-4c9e-4940-899f-3375e2cb2e07")
             throw new NotSupportedException("Install original SpireAdvisor v1.9.0 and XiaoSpireHint v0.1.46 builds");
+#endif
         h=new Harmony(Id);
         Hook(typeof(AutoPlay),"Tick",nameof(MayTick));
         Hook(typeof(Assist),"Apply",nameof(MayAssist));
         Hook(typeof(AdvisorLoop),"AssistTop",nameof(MayAssist));
+#if !STABLE
         Hook(typeof(Scanner),"Scan",trans:nameof(Adjust));
         Hook(typeof(Scanner),"BuildDecision",trans:nameof(Adjust));
         Hook(typeof(CombatDecision),"Enumerate",trans:nameof(Adjust));
+#endif
         Hook(typeof(Decision),"Reset",nameof(Acting));
         Hook(typeof(Decision),"Seal",nameof(Normalize));
         Hook(typeof(SelectionCapture),"Top",post:nameof(Prompt));
         Hook(typeof(FrameSource),"Encode",nameof(View),post:nameof(RememberEvent));
         Hook(typeof(RunContext),"SeatScreen",nameof(NoScreen));
         Hook(typeof(RunContext),"SeatStatusBits",nameof(NoStatus));
+#if STABLE
+        Hook(typeof(AdvisorLoop),"IsInSoloRun",post:nameof(HasRun));
+        Hook(typeof(AdvisorLoop),"OnFrame",pre:nameof(RefreshAdvisor));
+#else
         Hook(typeof(AdvisorLoop),"CurrentRunCharacterId",trans:nameof(Adjust));
         Hook(typeof(AdvisorLoop),"CurrentRunGameModeEnum",trans:nameof(Adjust));
         Hook(typeof(AdvisorLoop),"ContextLine",trans:nameof(Adjust));
         Hook(typeof(AdvisorLoop),"IsInSoloRun",post:nameof(HasRun));
         Hook(typeof(AdvisorLoop),"OnFrame",pre:nameof(RefreshAdvisor),trans:nameof(Adjust));
+#endif
         Hook(typeof(AdvisorLoop),"RefreshMarks",nameof(MayMark));
         Hook(typeof(AdvisorLoop),"MarkOnGameUi",nameof(MayMark));
         Hook(typeof(AdvisorClient),"Post",nameof(SaveFrame));
@@ -74,6 +99,10 @@ public static partial class Bridge {
         Hook(typeof(AdvisorLoop),"Dispose",nameof(EndLoop));
         SetupInk();
         SetupMousePanel();
+#if STABLE
+        SpireAdvisor.StableLink.LocatePlayer=Locate;
+        SpireAdvisor.StableLink.SuppressScan=Sync;
+#endif
     }
     static bool Coop()=>RunManager.Instance?.DebugOnlyGetState()?.Players.Count>1;
     static bool MayAssist()=>!Coop()&&!Owns()&&!refreshAdvisor&&!AutoPaused;
@@ -84,11 +113,18 @@ public static partial class Bridge {
     static bool MayMark()=>!Owns();
     static int Locate(IReadOnlyList<Player> players){
         seat=0;multi=players.Count>1;
+#if STABLE
+        if(!multi)return players.Count==1?0:-1;
+        for(int i=0;i<players.Count;i++)if(LocalContext.IsMe(players[i])){seat=i;return i;}
+        return -1;
+    }
+#else
         if(!multi)return players.Count;
         for(int i=0;i<players.Count;i++)if(LocalContext.IsMe(players[i])){seat=i;return 1;}
         return 0;
     }
     static int LocalSeat()=>seat;
+#endif
     static void Acting(ref int __2){if(multi)__2=seat;}
     static void Normalize(Decision __instance){
         if(!multi)return;
@@ -107,6 +143,7 @@ public static partial class Bridge {
     static bool NoStatus(ref int __result){__result=0;return false;}
     static void HasRun(ref bool __result){if(!__result && Coop() && RunManager.Instance.IsInProgress)__result=true;}
 
+#if !STABLE
     // Exact instruction slots belong to the checked upstream build. Preserve branch labels.
     static IEnumerable<CodeInstruction> Adjust(IEnumerable<CodeInstruction> instructions,MethodBase original){
         var c=instructions.ToList();
@@ -132,6 +169,7 @@ public static partial class Bridge {
         }
         return c;
     }
+#endif
     static readonly AccessTools.FieldRef<AdvisorLoop,Hud> HudOf=AccessTools.FieldRefAccess<AdvisorLoop,Hud>("_hud");
     static readonly AccessTools.FieldRef<AdvisorLoop,Highlighter> MarksOf=AccessTools.FieldRefAccess<AdvisorLoop,Highlighter>("_marks");
     static readonly AccessTools.FieldRef<AdvisorLoop,long> Marked=AccessTools.FieldRefAccess<AdvisorLoop,long>("_lastMarked");

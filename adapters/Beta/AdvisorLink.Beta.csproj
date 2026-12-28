@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Branch>Beta</Branch>
+  </PropertyGroup>
+  <Import Project="../Adapter.props" />
+</Project>

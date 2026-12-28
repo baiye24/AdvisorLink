@@ -27,11 +27,20 @@ static partial class EventForecast {
         var p=ev.Owner;
         var key=dst.TextKey;
         var pool=p.Character.CardPool;
+#if STABLE
+        Rng rewards=null,niche=null;
+#else
         Rng rewards=null;
+#endif
         int packs=0;
         void Pack(int count,CardCreationOptions setup,bool upgrade=false){
             rewards??=Copy(p.PlayerRng.Rewards);
+#if STABLE
+            niche??=Copy(p.RunState.Rng.Niche);
+            foreach(var c in RollCards(p,count,setup,rewards,niche,packs))
+#else
             foreach(var c in RollCards(p,count,setup,rewards,packs))
+#endif
                 Card(dst,upgrade?Display(c,p,1):c,p);
             if(setup.Flags.HasFlag(CardCreationFlags.IsCardReward))packs++;
         }
@@ -57,9 +66,11 @@ static partial class EventForecast {
                 Pack(8,CardCreationOptions.ForNonCombatWithUniformOdds([pool],c=>c.Rarity==CardRarity.Common)
                     .WithFlags(CardCreationFlags.NoRarityModification));
                 break;
+#if !STABLE
             case "WATERFALL_OF_OBVIOUS_SECRETS.pages.ENTER.options.NEGOTIATE":
                 Pack(1,CardCreationOptions.ForNonCombatWithUniformOdds([pool],c=>c.Rarity==CardRarity.Rare));
                 break;
+#endif
             case "ENDLESS_CONVEYOR.pages.ALL.options.FRIED_EEL":
                 Pack(1,CardCreationOptions.ForNonCombatWithDefaultOdds([ModelDb.CardPool<ColorlessCardPool>()]));
                 break;
@@ -75,12 +86,14 @@ static partial class EventForecast {
                 var rarity=(CardRarity)typeof(TheFutureOfPotions).GetMethod("GetCardRarity",EventFields).Invoke(trade,new object[]{potion});
                 Pack(3,CardCreationOptions.ForNonCombatWithUniformOdds([pool],c=>c.Type==type && c.Rarity==rarity)
                     .WithFlags(FixedOffer|CardCreationFlags.IsCardReward),true);
+#if !STABLE
                 break;
             }
             case "MUSEUM_OF_TORTURE.pages.DISPLAY.options.TAKE":{
                 var curses=ModelDb.CardPool<CurseCardPool>().GetUnlockedCards(p.UnlockState,p.RunState.CardMultiplayerConstraint)
                     .Where(c=>c.CanBeGeneratedByModifiers).OrderBy(c=>c.Id).ToList();
                 if(curses.Count>0)Card(dst,Copy(p.PlayerRng.NonCombatGeneration).NextItem(curses),p);
+#endif
                 break;
             }
             case "ENDLESS_CONVEYOR.pages.INITIAL.options.OBSERVE_CHEF":
@@ -124,7 +137,11 @@ static partial class EventForecast {
                     }else RandomChange(true);
                 }else if(ev is HungryForMushrooms && dst.Relic is FragrantMushroom mushroom){
                     var choices=p.Deck.Cards.Where(c=>c.IsUpgradable).ToList();
+#if STABLE
+                    choices.StableShuffle(Copy(p.RunState.Rng.Niche));
+#else
                     choices.StableShuffle(Copy(p.PlayerRng.NonCombatGeneration));
+#endif
                     foreach(var c in choices.Take(mushroom.DynamicVars.Cards.IntValue))Card(dst,Display(c,p,1),p);
                 }else if(ev is SlipperyBridge bridge && key.Contains(".options.HOLD_ON_",StringComparison.Ordinal)){
                     NextBridgeLoss(bridge,dst);
