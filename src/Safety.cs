@@ -33,8 +33,6 @@ public static partial class Bridge
         // Keep polling key edges, including custom key bindings and controller sticks.
         Hook(typeof(AdvisorLoop), "Keys", nameof(SyncControlMode));
         Hook(typeof(AdvisorLoop), "ToggleAutoPlay", nameof(AllowControls));
-        Hook(typeof(AdvisorLoop), "AssistFromTouch", nameof(AllowControls));
-        Hook(typeof(AdvisorLoop), "TryAssistTop", nameof(AllowControls));
         Hook(typeof(AdvisorLoop), nameof(AdvisorLoop.AssistTop), nameof(AllowTopAssist));
         Hook(typeof(TouchBar), "ApplyTexts", post: nameof(SyncTouchControls));
         Hook(typeof(SettingsPanel), "AddTogglePill", nameof(GuardControlSetting), nameof(BindControlSetting));

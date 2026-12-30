@@ -17,8 +17,8 @@ using SpireHost.Driver;
 
 [assembly: AssemblyTitle("AdvisorLink Mobile ONNX")]
 [assembly: AssemblyCompany("baiye24")]
-[assembly: AssemblyVersion("1.3.1.0")]
-[assembly: AssemblyFileVersion("1.3.1.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 namespace AdvisorLink;
 
 [ModInitializer("Init")]
@@ -32,7 +32,7 @@ public static partial class Bridge
         try
         {
             Install();
-            Console.WriteLine("[AdvisorLinkMobileONNX] Ready 1.3.1 / SpireAdvisorONNX 0.4.2 / multiplayer advice only");
+            Console.WriteLine("[AdvisorLinkMobileONNX] Ready 1.4.0 / SpireAdvisorONNX 1.0.0 / multiplayer advice only");
         }
         catch(Exception ex)
         {
@@ -43,13 +43,13 @@ public static partial class Bridge
     public static void Install()
     {
         if (h!=null) return;
-        if(typeof(Scanner).Assembly.ManifestModule.ModuleVersionId!=new Guid("7b1d53aa-99e5-4c88-944d-ca2836015218"))
-            throw new NotSupportedException("Required SpireAdvisorONNX 0.4.2 android-touchbar-v3. No patches installed.");
+        if(typeof(Scanner).Assembly.GetType("SpireAdvisor.Net.MobileEngine")==null)
+            throw new NotSupportedException("Requires AdvisorLink Android ONNX 1.0");
         h=new Harmony(PatchId);
         try
         {
             InstallSafety();
-            InstallInference();
+            
             InstallEvents();
             InstallCombatSearch();
             Hook(typeof(RunContext),"SeatScreen",nameof(UnknownScreen));
@@ -62,7 +62,7 @@ public static partial class Bridge
             Hook(typeof(InputLog),"PreReward",trans:nameof(Players));
             foreach(var m in new[]{"CurrentRunCharacterId","CurrentRunGameModeEnum","ContextLine","IsInSoloRun"})
                 Hook(typeof(AdvisorLoop),m,trans:nameof(Players));
-            Hook(typeof(AdvisorLoop),"UpdateStatus",trans:nameof(StatusLabels));
+            Hook(typeof(AdvisorLoop),"ConnectionStatus",trans:nameof(StatusLabels));
             Hook(typeof(AdvisorLoop),"UpdateMismatchWarning",trans:nameof(StatusLabels));
             Hook(typeof(Decision),"Seal",nameof(FinalizeSeat));
             Hook(typeof(FrameSource),"Encode",nameof(SetLocalView));

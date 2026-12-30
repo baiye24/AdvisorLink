@@ -21,7 +21,7 @@
   </ItemGroup>
   <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="!Exists('$(GameDataDir)/sts2.dll') or !Exists('$(GameDataDir)/0Harmony.dll') or !Exists('$(GameDataDir)/GodotSharp.dll')" Text="Set GameDataDir to the game data directory containing sts2.dll, 0Harmony.dll and GodotSharp.dll." />
-    <Error Condition="!Exists('$(AdvisorDir)/SpireAdvisorONNX.dll')" Text="Set AdvisorDir to the folder containing SpireAdvisorONNX.dll from 0.4.2 android-touchbar-v3." />
+    <Error Condition="!Exists('$(AdvisorDir)/SpireAdvisorONNX.dll')" Text="Set AdvisorDir to the folder containing SpireAdvisorONNX.dll from 1.0.0 Android." />
     <Error Condition="!Exists('$(CombatSolverDir)/SpireAutopilot.CombatSolver.dll') or !Exists('$(CombatSolverDir)/CombatSolver.LICENSE') or !Exists('$(CombatSolverDir)/CombatSolver.NOTICE.md')" Text="Set CombatSolverDir to the SpireAutopilot folder from 0.5.42 Android Workshop, including both CombatSolver notices." />
   </Target>
 </Project>

@@ -63,7 +63,6 @@ public static partial class Bridge
         state.Field("_lastHash").SetValue(0UL);
         state.Field("_shownSerial").SetValue(-1L);
         state.Field("_reply").SetValue(null);
-        state.Field("_rawReply").SetValue(null);
         state.Field("_askedReply").SetValue(null);
         state.Field("_lastMarked").SetValue(-1L);
         loop.RequestImmediateScan();
@@ -122,7 +121,7 @@ public static partial class Bridge
     {
         Hook(typeof(AdvisorLoop), "Step", post: nameof(AfterCombatScan));
         Hook(typeof(AdvisorLoop), "PollReply", pre: nameof(WaitForSearch));
-        Hook(typeof(AdvisorLoop), "ApplyPreferences", nameof(PreviousSolverPick), nameof(ApplyCombatResult));
+        Hook(typeof(AdvisorLoop), "OnRanked", nameof(PreviousSolverPick), nameof(ApplyCombatResult));
         Hook(typeof(AdvisorLoop), "Dispose", pre: nameof(DropCombatJob));
         Hook(typeof(AdvisorLoop), "ResetRunState", pre: nameof(DropCombatJob));
         Hook(typeof(Hud), "SetContext", pre: nameof(ShowCombatSource));

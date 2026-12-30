@@ -29,15 +29,14 @@ public static partial class Bridge
 
     static void InstallEvents()
     {
-        // The worker and its request record are internal in SpireAdvisorONNX 0.4.2.
-        var worker = typeof(AdvisorLoop).Assembly.GetType("SpireAdvisor.Advisor.InferenceWorker", true);
+        var worker = typeof(AdvisorLoop).Assembly.GetType("SpireAdvisor.Net.AdvisorClient", true);
         var request = AccessTools.Method(worker, "Post").GetParameters()[0].ParameterType;
         requestFrame = AccessTools.Property(request, "Frame");
         if (requestFrame?.PropertyType != typeof(byte[]) || !requestFrame.CanWrite)
             throw new MissingMemberException(request.FullName, "Frame");
         Hook(typeof(FrameSource), "Encode", post: nameof(RememberEvent));
         Hook(worker, "Post", pre: nameof(ForecastEvent));
-        Hook(typeof(SettingsPanel), "AddPreferenceSettings", pre: nameof(AddEventPreference));
+        Hook(typeof(SettingsPanel), "AddPreferenceSettings", post: nameof(AddEventPreference));
         Hook(typeof(SettingsPanel), "ResetDefaults", pre: nameof(ResetEventPreference));
     }
 
@@ -153,7 +152,6 @@ public static partial class Bridge
             state.Field("_lastHash").SetValue(0UL);
             state.Field("_shownSerial").SetValue(-1L);
             state.Field("_reply").SetValue(null);
-            state.Field("_rawReply").SetValue(null);
             state.Field("_askedReply").SetValue(null);
             state.Field("_lastMarked").SetValue(-1L);
             loop.RequestImmediateScan();

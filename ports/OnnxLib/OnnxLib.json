@@ -1,0 +1,16 @@
+{
+  "id": "OnnxLib",
+  "name": "OnnxLib · AdvisorLink Android",
+  "author": "baiye24 / Microsoft",
+  "version": "1.0.0",
+  "description": "Android ARM64 · ONNX Runtime 1.32.0",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": false,
+  "dependencies": [],
+  "min_game_version": "0.115.0",
+  "extra_dlls": [
+    "System.Numerics.Tensors.dll",
+    "Microsoft.ML.OnnxRuntime.dll"
+  ]
+}

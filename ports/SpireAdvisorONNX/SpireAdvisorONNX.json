@@ -1,0 +1,17 @@
+{
+  "id": "SpireAdvisorONNX",
+  "name": "SpireAdvisorONNX · AdvisorLink Android",
+  "author": "YuuLuo / baiye24",
+  "version": "1.0.0",
+  "description": "本地顾问、触控条与七份模型。",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": false,
+  "dependencies": [
+    {
+      "id": "OnnxLib",
+      "min_version": "1.0.0"
+    }
+  ],
+  "min_game_version": "0.115.0"
+}
