@@ -2,11 +2,11 @@
   "id": "AdvisorLink",
   "name": "AdvisorLink · 双求解器联动",
   "author": "baiye24",
-  "version": "1.2.11",
+  "version": "1.2.12",
   "min_game_version": "0.111.1",
   "has_dll": true,
   "has_pck": false,
-  "description": "Windows 正式版 v0.111.1 和公测版 v0.115.0 通用。配套双版本顾问只需安装一次，在 GitHub 的 v1.2.11 下载 SpireAdvisor-1.9.0-Universal-Windows.zip。另需 Ink Spark 0.1.46 和标准模型。F10 在单人切换自动爬塔，在联机仅切换本人的自动战斗，每局默认关闭。联机战斗外只给建议，选路、事件和领奖等均需手动操作。F11 打开设置，F1 切换 SL 和 NoSL，F4 显示或隐藏战斗面板，F3 停止搜索。",
+  "description": "Windows 正式版 v0.111.1 和公测版 v0.115.0 通用。配套双版本顾问只需安装一次，在 GitHub 的 v1.2.11 下载 SpireAdvisor-1.9.0-Universal-Windows.zip。另需 Ink Spark 0.1.46 和标准模型。F10 在单人切换自动爬塔，在联机仅切换本人的自动战斗，每局默认关闭。支持扩容房间，超过四人时使用本人视角。联机战斗外只给建议，选路、事件和领奖等均需手动操作。F11 打开设置，F1 切换 SL 和 NoSL，F4 显示或隐藏战斗面板，F3 停止搜索。",
   "dependencies": [
     {
       "id": "SpireAdvisor",
