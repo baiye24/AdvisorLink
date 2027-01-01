@@ -173,7 +173,8 @@ public static partial class Bridge {
                 if(target==null)return;
             }
         }else{
-            if(InkEnabled && (Job!=null || discard || Owns()))return;
+            bool retired=discard && retiredCoopJob!=null && Job==retiredCoopJob;
+            if(InkEnabled && (Owns() || (!retired && (Job!=null || discard))))return;
             if(loop.LastScan?.Decision is not {Kind:DecisionKind.Combat,Context:CombatContext ctx} d ||
                ctx.State!=battle || !LocalDecision(d,me) || scannedPosition!=live)return;
             int row=SuggestedRow(loop,d);

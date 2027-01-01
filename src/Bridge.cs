@@ -20,8 +20,8 @@ using SpireHost.Driver;
 using X=XiaoSpireHint;
 [assembly: AssemblyTitle("AdvisorLink")]
 [assembly: AssemblyCompany("baiye24")]
-[assembly: AssemblyVersion("1.2.14.0")]
-[assembly: AssemblyFileVersion("1.2.14.0")]
+[assembly: AssemblyVersion("1.2.15.0")]
+[assembly: AssemblyFileVersion("1.2.15.0")]
 namespace AdvisorLink;
 
 public static partial class Bridge {
@@ -35,9 +35,9 @@ public static partial class Bridge {
         try {
             Install();
 #if STABLE
-            Godot.GD.Print("[AdvisorLink] Ready / v1.2.14 · Stable 0.111.1 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.15 · Stable 0.111.1 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
 #else
-            Godot.GD.Print("[AdvisorLink] Ready / v1.2.14 · Beta 0.115.0 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.15 · Beta 0.115.0 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
 #endif
         } catch(Exception ex) {
             h?.UnpatchAll(Id); h=null;
@@ -97,7 +97,10 @@ public static partial class Bridge {
 #endif
         Hook(typeof(AdvisorLoop),"RefreshMarks",nameof(MayMark));
         Hook(typeof(AdvisorLoop),"MarkOnGameUi",nameof(MayMark));
-        Hook(typeof(AdvisorClient),"Post",nameof(SaveFrame));
+        Hook(typeof(AdvisorClient),"Post",nameof(SaveFrame),nameof(Posted));
+        h.Patch(AccessTools.Method(typeof(AdvisorLoop),"Step"),
+            prefix:new HarmonyMethod(typeof(Bridge),nameof(StartStep)),
+            finalizer:new HarmonyMethod(typeof(Bridge),nameof(RecoverStep)));
         Hook(typeof(AdvisorClient),"TakeReply",post:nameof(Review));
         Hook(typeof(AdvisorLoop),"Keys",post:nameof(OnRunKeys));
         Hook(typeof(AdvisorLoop),"Dispose",nameof(EndLoop));

@@ -29,6 +29,7 @@ namespace AdvisorLink;
 public static partial class Bridge {
     static long until;
     static bool claimed,discard;
+    static Task<X.Answer> retiredCoopJob;
     static Player self;
     static CombatState board;
     static string position,choice,hintKind,pendingHintKind;
@@ -177,6 +178,10 @@ public static partial class Bridge {
         string key=coop && c!=null?CoopPosition(p,c):null;
         bool changed=c!=board || p!=self;
         if(changed)lastRequest=default;
+        // A cancelled search from a different battle can outlive the transition.
+        // Leave it quarantined until Collect; only the new battle may use Advisor.
+        if(coop && c!=board && board!=null && Job!=null)retiredCoopJob=Job;
+        if(retiredCoopJob!=null && (!coop || Job!=retiredCoopJob))retiredCoopJob=null;
         if(changed || key!=position){Invalidate(changed);board=c;self=p;position=key;choice=null;}
         if(discard && Job?.IsCompleted==true)BeforeCollect();
         if(!BeginPilotFrame()){

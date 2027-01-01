@@ -43,7 +43,13 @@ public static partial class Bridge {
     static readonly AccessTools.FieldRef<AdvisorLoop,long> SerialOf=AccessTools.FieldRefAccess<AdvisorLoop,long>("_serial");
     static readonly AccessTools.FieldRef<AdvisorLoop,AutoPlay> AutoOf=AccessTools.FieldRefAccess<AdvisorLoop,AutoPlay>("_autoPlay");
     static void RefreshAdvisor(AdvisorLoop __instance){
+        WatchRoom(__instance);
         if(!refreshAdvisor)return;
+        if(roomLoop==__instance){
+            ResetCoopAdvice(__instance);
+            refreshAdvisor=false;
+            return;
+        }
         // Reject a reply still in flight before PollReply or AssistTop can use it.
         SerialOf(__instance)++;
         Asked(__instance)=null;

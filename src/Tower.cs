@@ -80,6 +80,7 @@ public static partial class Bridge {
         SyncEnabled();
     }
     static void EndLoop(AdvisorLoop __instance){
+        if(roomLoop==__instance)ForgetRoom();
         if(activeLoop!=__instance)return;
         EndLinkedFight();
         ClearCoopBattle();
