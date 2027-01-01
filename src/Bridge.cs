@@ -20,8 +20,8 @@ using SpireHost.Driver;
 using X=XiaoSpireHint;
 [assembly: AssemblyTitle("AdvisorLink")]
 [assembly: AssemblyCompany("baiye24")]
-[assembly: AssemblyVersion("1.2.13.0")]
-[assembly: AssemblyFileVersion("1.2.13.0")]
+[assembly: AssemblyVersion("1.2.14.0")]
+[assembly: AssemblyFileVersion("1.2.14.0")]
 namespace AdvisorLink;
 
 public static partial class Bridge {
@@ -35,9 +35,9 @@ public static partial class Bridge {
         try {
             Install();
 #if STABLE
-            Godot.GD.Print("[AdvisorLink] Ready / v1.2.13 · Stable 0.111.1 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.14 · Stable 0.111.1 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
 #else
-            Godot.GD.Print("[AdvisorLink] Ready / v1.2.13 · Beta 0.115.0 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.14 · Beta 0.115.0 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
 #endif
         } catch(Exception ex) {
             h?.UnpatchAll(Id); h=null;
@@ -72,9 +72,11 @@ public static partial class Bridge {
         Hook(typeof(Assist),"Apply",nameof(MayAssist));
         Hook(typeof(AdvisorLoop),"AssistTop",nameof(MayAssist));
 #if !STABLE
-        Hook(typeof(Scanner),"Scan",trans:nameof(Adjust));
+        Hook(typeof(Scanner),"Scan",post:nameof(PreferTabletExit),trans:nameof(Adjust));
         Hook(typeof(Scanner),"BuildDecision",trans:nameof(Adjust));
         Hook(typeof(CombatDecision),"Enumerate",trans:nameof(Adjust));
+#else
+        Hook(typeof(Scanner),"Scan",post:nameof(PreferTabletExit));
 #endif
         Hook(typeof(Decision),"Reset",nameof(Acting));
         Hook(typeof(Decision),"Seal",nameof(Normalize));
@@ -105,6 +107,31 @@ public static partial class Bridge {
         SpireAdvisor.StableLink.LocatePlayer=Locate;
         SpireAdvisor.StableLink.SuppressScan=Sync;
 #endif
+    }
+    // AutoIndex drives both the advisor highlight and solo autoplay. Leave
+    // the original buttons intact for manual play and multiplayer voting.
+    static void PreferTabletExit(ScanResult __result){
+        if(__result?.State is not (ScanState.Ask or ScanState.Auto) ||
+           __result.Decision is not {Kind:DecisionKind.Event,Context:EventContext page} d ||
+           page.Finished || page.Event is not MegaCrit.Sts2.Core.Models.Events.TabletOfTruth)return;
+        for(int row=0;row<d.Actions.Count;row++){
+            var action=d.Actions[row];
+            if(action.Verb!=Verb.ChooseOption || action.Seat!=d.ActingSeat)continue;
+            var index=action.Source.Index;
+            if((uint)index>=(uint)page.Options.Count)continue;
+            var option=page.Options[index];
+            if(!option.Legal || option.IsLocked || option.WillKillPlayer || option.Synthesized)continue;
+            if(option.TextKey is "TABLET_OF_TRUTH.pages.INITIAL.options.SMASH" or
+                                 "TABLET_OF_TRUTH.pages.DECIPHER.options.GIVE_UP"){
+                __result.AutoIndex=row;
+                __result.State=ScanState.Auto;
+                return;
+            }
+        }
+        // An altered page without a safe exit must not auto-decipher.
+        __result.AutoIndex=-1;
+        __result.State=ScanState.Busy;
+        __result.Note="Tablet of Truth: manual choice required";
     }
     static bool Coop(){
         var rm=RunManager.Instance;
