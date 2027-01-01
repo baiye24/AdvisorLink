@@ -311,8 +311,54 @@ public static partial class Bridge {
             Cards=a.Cards==null?null:(int[])a.Cards.Clone(),Err=a.Err,What=a.What,
             WaitMs=a.WaitMs,NoWin=a.NoWin};
     }
+    // Ink 0.1.46 rejects the whole snapshot for either multiplayer card, even
+    // in exhaust. Project only the private solver input, never game models.
+    // Blade of Ink gives two Shivs (its Weak is an approximation). Chill+
+    // channels per enemy, so repeat it against a single target. Replan from
+    // actual cards and orbs after the action, retaining the real instance ID.
+    static string ProjectTeamCards(string json){
+        if(string.IsNullOrEmpty(json) || (!json.Contains("BLADE_SYMPHONY") && !json.Contains("HIBERNATE")))return json;
+        var root=JsonNode.Parse(json);
+        if(root?["state"]?["combat"] is not JsonObject combat)return json;
+        var enemies=(combat["enemies"] as JsonArray)?.Count(e=>e?["alive"]?.GetValue<bool>()!=false)??0;
+        bool changed=false;
+        void Card(JsonNode node){
+            if(node is not JsonObject card)return;
+            switch(card["key"]?.GetValue<string>()){
+                case "BLADE_SYMPHONY":
+                    card["key"]="BLADE_OF_INK";
+                    card["upgrades"]=0; // Symphony+ reduces cost, not the Shiv count.
+                    break;
+                case "HIBERNATE":
+                    int count=card["upgrades"]?.GetValue<int>()>0?3:2;
+                    if(enemies==1)card["replay"]=((card["replay"]?.GetValue<int>()??0)+1)*count-1;
+                    card["key"]="CHILL";
+                    card["upgrades"]=1;
+                    break;
+                default:return;
+            }
+            changed=true;
+        }
+        void Cards(JsonNode node){
+            if(node is JsonArray cards)foreach(var card in cards)Card(card);
+        }
+        Cards(combat["hand"]);Cards(combat["draw_order"]);Cards(combat["discard"]);Cards(combat["exhaust"]);
+        Cards(root["select"]?["options"]);
+        if(combat["player"]?["powers"] is JsonArray powers){
+            for(int i=powers.Count-1;i>=0;i--){
+                Card(powers[i]?["card"]); // Nightmare remembers its own snapshot.
+                // Sharing Frost block has no additional effect on the local player.
+                if(powers[i]?["key"]?.GetValue<string>()=="HIBERNATE_POWER"){
+                    powers.RemoveAt(i);
+                    changed=true;
+                }
+            }
+        }
+        return changed?root.ToJsonString(hintJsonOpts):json;
+    }
     static bool BeforeAsk(ref string __0,ref Task<X.Answer> __result){
         PatchHintAsk(ref __0);
+        __0=ProjectTeamCards(__0);
         if(!InkEnabled || board==null || self==null || string.IsNullOrEmpty(__0))return true;
         var (json,work)=lastRequest;
         if(work==null || !string.Equals(json,__0,StringComparison.Ordinal))return true;

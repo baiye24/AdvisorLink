@@ -20,8 +20,8 @@ using SpireHost.Driver;
 using X=XiaoSpireHint;
 [assembly: AssemblyTitle("AdvisorLink")]
 [assembly: AssemblyCompany("baiye24")]
-[assembly: AssemblyVersion("1.2.12.0")]
-[assembly: AssemblyFileVersion("1.2.12.0")]
+[assembly: AssemblyVersion("1.2.13.0")]
+[assembly: AssemblyFileVersion("1.2.13.0")]
 namespace AdvisorLink;
 
 public static partial class Bridge {
@@ -35,9 +35,9 @@ public static partial class Bridge {
         try {
             Install();
 #if STABLE
-            Godot.GD.Print("[AdvisorLink] Ready / v1.2.12 · Stable 0.111.1 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.13 · Stable 0.111.1 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
 #else
-            Godot.GD.Print("[AdvisorLink] Ready / v1.2.12 · Beta 0.115.0 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
+            Godot.GD.Print("[AdvisorLink] Ready / v1.2.13 · Beta 0.115.0 · SL/NoSL · SpireAdvisor 1.9.0 + Ink Spark 0.1.46");
 #endif
         } catch(Exception ex) {
             h?.UnpatchAll(Id); h=null;
