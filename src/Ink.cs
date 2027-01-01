@@ -189,6 +189,8 @@ public static partial class Bridge {
             PauseInkFrame();
             return false;
         }
+        if(X.Picker.Pending is {} pick)
+            ContinueHologram(pick.Context,pick.Min,pick.Max,pick.Options);
         if(coop && c==null && X.Reader.Combat()!=null){
             X.Overlay.Build();
             X.Overlay.Hide(); X.Overlay.Panel(false,null,false,false); return false;
@@ -226,6 +228,8 @@ public static partial class Bridge {
             string id=hs==null?null:hs.Context+"|"+hs.Min+"|"+hs.Max+"|"+string.Join(",",hs.Options.Select(c=>X.Ids.Of(c)));
             if(id!=choice){choice=id;Invalidate(false);}
         }
+        if(__result is {} screenPick && X.Pilot.On && !(Read<bool>("_pilotScreen") && Read<bool>("_pilotChose")))
+            ContinueHologram(screenPick.Context,screenPick.Min,screenPick.Max,screenPick.Options);
         hintKind=ResolveHintKind(__result);
     }
     static object ReadField(object o,string name){

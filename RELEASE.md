@@ -2,9 +2,9 @@
 
 **B 站视频** · [SpireAdvisor 介绍与安装指南](https://www.bilibili.com/video/BV1a9kxznECc/) · [Ink Spark 战斗求解器介绍](https://www.bilibili.com/video/BV1gr4t6AEqr/)
 
-# AdvisorLink v1.2.15 · 修复联机换房后仍显示上一房间建议的问题
+# AdvisorLink v1.2.16 · 减少机器人全息取牌时的重复等待
 
-多人联机换房时清空旧提示，忽略上一房间迟到的建议。进入新房间后立即重新扫描，切换求解器时同步清理面板。
+单人 SL 自动战斗时，打出全息后可直接开始选牌，取牌后仍按设定速度出下一张牌。保留原有选牌搜索和局面校验。
 
 已有通用顾问的玩家只需更新 AdvisorLink，原有设置和模型可继续使用。
 
@@ -12,17 +12,23 @@
 
 | 你的安装方式 | 本次需要的文件 | 包内内容 |
 | --- | --- | --- |
-| 已订阅 [AdvisorLink](https://steamcommunity.com/sharedfiles/filedetails/?id=3861726807) | 保留订阅，等 Steam 更新。首次改用通用顾问时另下 [SpireAdvisor-1.9.0-Universal-Windows.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.15/SpireAdvisor-1.9.0-Universal-Windows.zip) | 仅顾问，联动由工坊提供 |
-| 手动安装，尚无通用顾问 | [AdvisorLink-1.2.15-Universal-Windows.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.15/AdvisorLink-1.2.15-Universal-Windows.zip) | 联动和顾问 |
-| 手动安装，已有通用顾问 | [AdvisorLink-1.2.15.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.15/AdvisorLink-1.2.15.zip) | 仅联动 |
+| 已订阅 [AdvisorLink](https://steamcommunity.com/sharedfiles/filedetails/?id=3861726807) | 保留订阅，等 Steam 更新。首次改用通用顾问时另下 [SpireAdvisor-1.9.0-Universal-Windows.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.16/SpireAdvisor-1.9.0-Universal-Windows.zip) | 仅顾问，联动由工坊提供 |
+| 手动安装，尚无通用顾问 | [AdvisorLink-1.2.16-Universal-Windows.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.16/AdvisorLink-1.2.16-Universal-Windows.zip) | 联动和顾问 |
+| 手动安装，已有通用顾问 | [AdvisorLink-1.2.16.zip](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.16/AdvisorLink-1.2.16.zip) | 仅联动 |
 
 三种方式都需另装 [Ink Spark's Fight Helper 0.1.46](https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666) 和 [SpireNet 标准模式权重](https://github.com/YuuLuo/spirenet/releases)。已有匹配的 Ink 和权重可以复用。GitHub 的 Source code 压缩包不含编译好的 DLL。
 
 **为什么订阅后还要下载顾问？** 通用顾问是基于 SpireAdvisor 1.9.0 的非官方适配包，需启动本地 Python 推理服务。[Mega Crit 的工坊规则](https://megacrit.com/sts2-mod-rules/)限制模组启动外部程序及运行 Python、PowerShell 脚本。因此原工坊条目只提供通用联动，顾问通过 GitHub 单独分发。
 
-[项目主页](https://github.com/baiye24/AdvisorLink) · [v1.2.15 下载页](https://github.com/baiye24/AdvisorLink/releases/tag/v1.2.15) · [反馈问题](https://github.com/baiye24/AdvisorLink/issues)
+[项目主页](https://github.com/baiye24/AdvisorLink) · [v1.2.16 下载页](https://github.com/baiye24/AdvisorLink/releases/tag/v1.2.16) · [反馈问题](https://github.com/baiye24/AdvisorLink/issues)
+
+## v1.2.16 更新日志
+
+单人 SL 自动战斗时，打出全息后可直接开始选牌，取牌后仍按设定速度出下一张牌。保留原有选牌搜索和局面校验。
 
 ## v1.2.15 更新日志
+
+多人联机换房时清空旧提示，忽略上一房间迟到的建议。进入新房间后立即重新扫描，切换求解器时同步清理面板。
 
 联机扫描中途出错时，允许再次处理相同画面。推理服务明确返回普通错误后，同一画面最多自动重试一次。旧战斗中已取消的搜索不再阻挡新战斗使用本人的有效顾问建议。单人模式沿用原有逻辑。
 
@@ -70,7 +76,7 @@ SL 和 NoSL 均适用。单人自动爬塔按同一规则执行，联机事件�
 2. 按上表解压到游戏的 `mods`。确认 `mods\SpireAdvisor\SpireAdvisor.json` 存在，保留完整的 `SpireAdvisor` 目录和其中的 `Stable` 子目录。**手动安装联动**时再放入整个 `AdvisorLink` 文件夹，保留 `AdvisorLink.dll`（含正式版）、`AdvisorLink.Beta.dll` 和 `AdvisorLink.json`。已订阅联动时无需再放本地联动。
 3. 安装 Ink Spark 0.1.46。将标准模式的 `.pt` 文件直接放入 `%LOCALAPPDATA%\SpireAdvisor\models` 供两版共用，旧顾问目录中的模型也可移回 `mods\SpireAdvisor\models`。首次启动可能需要联网准备 Python 环境。
 4. 启用 SpireAdvisor、XiaoSpireHint 和 AdvisorLink，联动最后加载。重启游戏，点击顾问齿轮或按 **F11** 选择「自动按角色匹配」，确认服务已连接并加载当前角色模型。进入事件前切到 SL 即可使用内置预测。
-5. 在游戏用户目录的 `logs\godot.log`（默认 `%APPDATA%\SlayTheSpire2\logs\godot.log`）查找 `[SpireAdvisor] Selected` 和 `[AdvisorLink] Ready / v1.2.15`。两行应同为 `Stable 0.111.1` 或同为 `Beta 0.115.0`。Ready 表示联动已初始化。出现 `Integration disabled` 时检查游戏版本、重复副本和目录是否完整。
+5. 在游戏用户目录的 `logs\godot.log`（默认 `%APPDATA%\SlayTheSpire2\logs\godot.log`）查找 `[SpireAdvisor] Selected` 和 `[AdvisorLink] Ready / v1.2.16`。两行应同为 `Stable 0.111.1` 或同为 `Beta 0.115.0`。Ready 表示联动已初始化。出现 `Integration disabled` 时检查游戏版本、重复副本和目录是否完整。
 
 ## 从旧版升级
 
@@ -84,13 +90,13 @@ SL 和 NoSL 均适用。单人自动爬塔按同一规则执行，联机事件�
 可以复制下面整段文字，发给能操作你电脑的 AI 助手。
 
 ```text
-请帮我在 Windows 上安装或升级《杀戮尖塔 2》的 AdvisorLink v1.2.15。
-先读 https://github.com/baiye24/AdvisorLink/releases/tag/v1.2.15 ，检查游戏目录 release_info.json 的 version 是否为正式版 v0.111.1 或公测版 v0.115.0，核对已装 Mod 和模型。等游戏退出，备份旧版到 mods 外，保留设置、权重和存档，不跨分支续玩。
+请帮我在 Windows 上安装或升级《杀戮尖塔 2》的 AdvisorLink v1.2.16。
+先读 https://github.com/baiye24/AdvisorLink/releases/tag/v1.2.16 ，检查游戏目录 release_info.json 的 version 是否为正式版 v0.111.1 或公测版 v0.115.0，核对已装 Mod 和模型。等游戏退出，备份旧版到 mods 外，保留设置、权重和存档，不跨分支续玩。
 1. 已订阅 https://steamcommunity.com/sharedfiles/filedetails/?id=3861726807 就保留订阅，等 Steam 更新联动，缺通用顾问时从本次 Release 安装 SpireAdvisor-1.9.0-Universal-Windows.zip。
-2. 手动安装用 AdvisorLink-1.2.15-Universal-Windows.zip，已含联动和通用顾问。已有通用顾问只更新联动，用 AdvisorLink-1.2.15.zip。把各 Mod 完整目录放到 mods，保留联动两个 DLL、JSON 及顾问的 Stable 子目录。每个 Mod 只启用一份。
+2. 手动安装用 AdvisorLink-1.2.16-Universal-Windows.zip，已含联动和通用顾问。已有通用顾问只更新联动，用 AdvisorLink-1.2.16.zip。把各 Mod 完整目录放到 mods，保留联动两个 DLL、JSON 及顾问的 Stable 子目录。每个 Mod 只启用一份。
 3. 按顾问目录的安装说明.txt 分开迁移两版配置，保留已有设置。检查 Ink Spark's Fight Helper 0.1.46（https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666），从 https://github.com/YuuLuo/spirenet/releases 补齐标准模式权重，将 .pt 直接放入 %LOCALAPPDATA%\SpireAdvisor\models。事件预测已内置，无需安装 Event Outcome Preview 或 RandomForeseer。
 4. 说明怎样启用三个 Mod、让联动最后加载、用顾问齿轮设置自动匹配模型和切换 SL / NoSL，以及怎样用鼠标或 F10 启停单人自动爬塔和联机本人自动战斗。联机每局默认关闭，战斗外全部手选。
-完成后列出安装路径和待办，说明如何在 godot.log 核对 [SpireAdvisor] Selected 与 [AdvisorLink] Ready / v1.2.15 的分支一致，以及如何确认服务和模型。未运行的步骤请明确标注。
+完成后列出安装路径和待办，说明如何在 godot.log 核对 [SpireAdvisor] Selected 与 [AdvisorLink] Ready / v1.2.16 的分支一致，以及如何确认服务和模型。未运行的步骤请明确标注。
 ```
 
 ## v1.2.10 更新日志
@@ -214,12 +220,12 @@ F6 至 F11 以你的顾问键位设置为准。切换 SL / NoSL 会保留本局�
 
 **Five or more players** · Use a separate lobby expansion mod. Press F10 to toggle combat automation for your own character. Tested with five local ENet clients on stable (NoSL) and beta (SL). All five clients agreed on the fifth player’s cards and end of turn in the opening round. Larger groups and cross-machine Steam sessions remain untested.
 
-**AdvisorLink v1.2.15 and the universal SpireAdvisor 1.9.0 package support Windows stable v0.111.1 and beta v0.115.0.** After installation, close the game, change branches in Steam, wait for the update, then restart. Both mods select the matching build automatically. Keep saves on their original branch.
+**AdvisorLink v1.2.16 and the universal SpireAdvisor 1.9.0 package support Windows stable v0.111.1 and beta v0.115.0.** After installation, close the game, change branches in Steam, wait for the update, then restart. Both mods select the matching build automatically. Keep saves on their original branch.
 
-- **Workshop users** can keep the [existing subscription](https://steamcommunity.com/sharedfiles/filedetails/?id=3861726807). Install the [universal advisor](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.15/SpireAdvisor-1.9.0-Universal-Windows.zip) once from GitHub. It starts a local Python service, which [Mega Crit’s Workshop rules](https://megacrit.com/sts2-mod-rules/) restrict.
-- **Manual installation** uses the [bundle with both mods](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.15/AdvisorLink-1.2.15-Universal-Windows.zip). If you already have the universal advisor, use the [AdvisorLink-only ZIP](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.15/AdvisorLink-1.2.15.zip).
+- **Workshop users** can keep the [existing subscription](https://steamcommunity.com/sharedfiles/filedetails/?id=3861726807). Install the [universal advisor](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.16/SpireAdvisor-1.9.0-Universal-Windows.zip) once from GitHub. It starts a local Python service, which [Mega Crit’s Workshop rules](https://megacrit.com/sts2-mod-rules/) restrict.
+- **Manual installation** uses the [bundle with both mods](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.16/AdvisorLink-1.2.16-Universal-Windows.zip). If you already have the universal advisor, use the [AdvisorLink-only ZIP](https://github.com/baiye24/AdvisorLink/releases/download/v1.2.16/AdvisorLink-1.2.16.zip).
 - Back up old folders outside `mods`. Copy each complete folder into `mods` and keep one enabled copy per mod. Preserve the advisor’s `Stable` subfolder. Restore `SpireAdvisor.config.json` to `mods\SpireAdvisor` for beta or `mods\SpireAdvisor\Stable` for stable. Existing stable settings in `%LOCALAPPDATA%\SpireAdvisorStable` can stay there.
-- Install [Ink Spark 0.1.46](https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666) and [standard SpireNet weights](https://github.com/YuuLuo/spirenet/releases) separately. Put the `.pt` files in `%LOCALAPPDATA%\SpireAdvisor\models`. Load AdvisorLink last. In `godot.log`, check that `[SpireAdvisor] Selected` and `[AdvisorLink] Ready / v1.2.15` show the same branch. Check the connection and character model in the advisor panel.
+- Install [Ink Spark 0.1.46](https://steamcommunity.com/sharedfiles/filedetails/?id=3833912666) and [standard SpireNet weights](https://github.com/YuuLuo/spirenet/releases) separately. Put the `.pt` files in `%LOCALAPPDATA%\SpireAdvisor\models`. Load AdvisorLink last. In `godot.log`, check that `[SpireAdvisor] Selected` and `[AdvisorLink] Ready / v1.2.16` show the same branch. Check the connection and character model in the advisor panel.
 
 **Co-op starts with advice only each run.** Press **F10** or use **Advisor settings → Automation & Strategy → Auto-battle for me** to enable or disable combat automation for your own character. It can play your cards, use your potions and end your turn. SL prioritizes Ink Spark suggestions. NoSL uses SpireAdvisor. Handle prompts manually when the game cannot confirm whose choice it is. Routes, events, votes, rewards, shops and all other out-of-combat decisions stay manual. Co-op never controls teammates, activates Ink’s solo pilot or starts a new run automatically.
 
